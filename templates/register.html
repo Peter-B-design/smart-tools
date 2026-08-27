@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Register - Smart Tools{% endblock %}
+
+{% block content %}
+
+<div class="tool-page-container">
+    <div class="card" style="max-width:450px;margin:0 auto;">
+
+        <h1 style="text-align:center;">📝 Create Account</h1>
+        <p style="text-align:center;color:#666;margin-bottom:20px;">
+            Join Smart Tools and save your calculations.
+        </p>
+
+        {% if error %}
+            <div style="padding:12px;background:#fee2e2;border-radius:8px;color:#991b1b;margin-bottom:15px;border:1px solid #fca5a5;">
+                ⚠️ {{ error }}
+            </div>
+        {% endif %}
+
+        {% if success %}
+            <div style="padding:12px;background:#dcfce7;border-radius:8px;color:#166534;margin-bottom:15px;border:1px solid #86efac;">
+                ✅ {{ success }}
+            </div>
+        {% endif %}
+
+        <form method="POST">
+
+            <div class="input-group">
+                <label for="username">👤 Username</label>
+                <input 
+                    type="text" 
+                    id="username" 
+                    name="username" 
+                    placeholder="Choose a username"
+                    minlength="3"
+                    value="{{ request.form.get('username', '') }}"
+                    required
+                    autofocus
+                >
+                <small style="color:#888;font-size:12px;">At least 3 characters</small>
+            </div>
+
+            <div class="input-group">
+                <label for="password">🔑 Password</label>
+                <input 
+                    type="password" 
+                    id="password" 
+                    name="password" 
+                    placeholder="Choose a password"
+                    minlength="4"
+                    required
+                >
+                <small style="color:#888;font-size:12px;">At least 4 characters</small>
+            </div>
+
+            <div class="input-group">
+                <label for="confirm_password">🔐 Confirm Password</label>
+                <input 
+                    type="password" 
+                    id="confirm_password" 
+                    name="confirm_password" 
+                    placeholder="Confirm your password"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="main-button">
+                📝 Create Account
+            </button>
+
+        </form>
+
+        <div style="text-align:center;margin-top:15px;font-size:14px;color:#666;">
+            Already have an account? 
+            <a href="/login" style="color:#667eea;font-weight:600;">Login here</a>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,259 @@
+{% extends "base.html" %}
+
+{% block title %}Date Difference - Smart Tools{% endblock %}
+
+{% block content %}
+
+<div class="tool-page-container">
+
+    <div class="tool-navigation">
+        <a href="/" class="back-button">← Back to Tools</a>
+        <a href="/" class="home-button">🏠 Home</a>
+    </div>
+
+    <section class="card">
+
+        <h1>📅 Date Difference Calculator</h1>
+        <p class="description">
+            Calculate the exact difference between two dates in years, months, days, and more.
+        </p>
+
+        <!-- ==========================================
+             نموذج إدخال التاريخين
+        =========================================== -->
+
+        <form method="POST">
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+
+                <div class="input-group">
+                    <label for="start_date">📅 Start Date</label>
+                    <input 
+                        type="date" 
+                        id="start_date" 
+                        name="start_date" 
+                        required
+                        value="{{ request.form.get('start_date', '') }}"
+                    >
+                </div>
+
+                <div class="input-group">
+                    <label for="end_date">📅 End Date</label>
+                    <input 
+                        type="date" 
+                        id="end_date" 
+                        name="end_date" 
+                        required
+                        value="{{ request.form.get('end_date', '') }}"
+                    >
+                </div>
+
+            </div>
+
+            <button type="submit" class="main-button">
+                📊 Calculate Difference
+            </button>
+
+        </form>
+
+        <!-- ==========================================
+             الأخطاء
+        =========================================== -->
+
+        {% if error %}
+
+            <div class="error-message" style="margin-top:20px;">
+                ⚠️ {{ error }}
+            </div>
+
+        {% endif %}
+
+        <!-- ==========================================
+             النتائج
+        =========================================== -->
+
+        {% if result %}
+
+            <div class="result-container" style="margin-top:30px;">
+
+                <!-- ==============================
+                     ملخص التواريخ
+                =============================== -->
+
+                <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:15px;align-items:center;background:#f5f7fb;border-radius:12px;padding:20px;margin-bottom:20px;">
+
+                    <div style="text-align:center;">
+                        <div style="font-size:32px;font-weight:700;color:#667eea;">{{ result.start_date }}</div>
+                        <div style="font-size:13px;color:#888;">{{ result.start_day }}</div>
+                    </div>
+
+                    <div style="font-size:28px;font-weight:700;color:#667eea;">→</div>
+
+                    <div style="text-align:center;">
+                        <div style="font-size:32px;font-weight:700;color:#667eea;">{{ result.end_date }}</div>
+                        <div style="font-size:13px;color:#888;">{{ result.end_day }}</div>
+                    </div>
+
+                </div>
+
+                <!-- ==============================
+                     الفرق الأساسي
+                =============================== -->
+
+                <h3 style="text-align:center;margin-bottom:15px;">📊 Difference</h3>
+
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-bottom:20px;">
+
+                    <div class="stat-box" style="background:#f5f7fb;border-radius:10px;padding:15px;text-align:center;">
+                        <div style="font-size:28px;font-weight:700;color:#667eea;">{{ result.years }}</div>
+                        <div style="font-size:12px;color:#888;">Years</div>
+                    </div>
+
+                    <div class="stat-box" style="background:#f5f7fb;border-radius:10px;padding:15px;text-align:center;">
+                        <div style="font-size:28px;font-weight:700;color:#667eea;">{{ result.months }}</div>
+                        <div style="font-size:12px;color:#888;">Months</div>
+                    </div>
+
+                    <div class="stat-box" style="background:#f5f7fb;border-radius:10px;padding:15px;text-align:center;">
+                        <div style="font-size:28px;font-weight:700;color:#667eea;">{{ result.days }}</div>
+                        <div style="font-size:12px;color:#888;">Days</div>
+                    </div>
+
+                </div>
+
+                <!-- ==============================
+                     التفاصيل الكاملة
+                =============================== -->
+
+                <div style="background:#f8f9fb;border-radius:12px;padding:18px;border:1px solid #e5e7eb;">
+
+                    <h4 style="margin:0 0 12px;font-size:15px;">📋 Detailed Breakdown</h4>
+
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;">
+
+                        <div style="display:flex;justify-content:space-between;padding:6px 10px;background:#fff;border-radius:6px;">
+                            <span style="color:#666;">Total Days</span>
+                            <strong style="color:#667eea;">{{ result.total_days }}</strong>
+                        </div>
+
+                        <div style="display:flex;justify-content:space-between;padding:6px 10px;background:#fff;border-radius:6px;">
+                            <span style="color:#666;">Total Months</span>
+                            <strong style="color:#667eea;">{{ result.total_months }}</strong>
+                        </div>
+
+                        <div style="display:flex;justify-content:space-between;padding:6px 10px;background:#fff;border-radius:6px;">
+                            <span style="color:#666;">Total Weeks</span>
+                            <strong style="color:#667eea;">{{ result.total_weeks }}</strong>
+                        </div>
+
+                        <div style="display:flex;justify-content:space-between;padding:6px 10px;background:#fff;border-radius:6px;">
+                            <span style="color:#666;">Remaining Days</span>
+                            <strong style="color:#667eea;">{{ result.remaining_days }}</strong>
+                        </div>
+
+                        <div style="display:flex;justify-content:space-between;padding:6px 10px;background:#fff;border-radius:6px;">
+                            <span style="color:#666;">Total Hours</span>
+                            <strong style="color:#667eea;">{{ "{:,}".format(result.total_hours) }}</strong>
+                        </div>
+
+                        <div style="display:flex;justify-content:space-between;padding:6px 10px;background:#fff;border-radius:6px;">
+                            <span style="color:#666;">Total Minutes</span>
+                            <strong style="color:#667eea;">{{ "{:,}".format(result.total_minutes) }}</strong>
+                        </div>
+
+                        <div style="display:flex;justify-content:space-between;padding:6px 10px;background:#fff;border-radius:6px;">
+                            <span style="color:#666;">Total Seconds</span>
+                            <strong style="color:#667eea;">{{ "{:,}".format(result.total_seconds) }}</strong>
+                        </div>
+
+                        <div style="display:flex;justify-content:space-between;padding:6px 10px;background:#fff;border-radius:6px;">
+                            <span style="color:#666;">Approx. Years</span>
+                            <strong style="color:#667eea;">{{ result.approx_years }}</strong>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- ==============================
+                     نصيحة سريعة
+                =============================== -->
+
+                <div style="margin-top:18px;padding:14px 18px;background:#e8f4fd;border-radius:10px;border:1px solid #b8d8f0;">
+                    <div style="display:flex;align-items:center;gap:10px;font-size:13px;color:#2c6b8f;">
+                        <span style="font-size:20px;">💡</span>
+                        <span>
+                            <strong>Tip:</strong> 
+                            {% if result.total_days < 30 %}
+                                That's less than a month!
+                            {% elif result.total_days < 365 %}
+                                That's about {{ (result.total_days / 30)|round|int }} months.
+                            {% else %}
+                                That's about {{ (result.total_days / 365.25)|round(1) }} years.
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+
+            </div>
+
+        {% endif %}
+
+        <!-- ==========================================
+             أمثلة سريعة
+        =========================================== -->
+
+        <div style="margin-top:25px;padding:16px;background:#f5f7fb;border-radius:12px;border:1px solid #e5e7eb;">
+
+            <div style="font-size:14px;font-weight:600;margin-bottom:10px;">📌 Quick Examples</div>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;font-size:13px;color:#666;">
+
+                <div style="background:#fff;padding:8px 12px;border-radius:6px;border:1px solid #e5e7eb;text-align:center;">
+                    <span>📅</span> Today → Tomorrow
+                    <br><strong style="color:#667eea;">1 day</strong>
+                </div>
+
+                <div style="background:#fff;padding:8px 12px;border-radius:6px;border:1px solid #e5e7eb;text-align:center;">
+                    <span>📅</span> This month → Next month
+                    <br><strong style="color:#667eea;">~30 days</strong>
+                </div>
+
+                <div style="background:#fff;padding:8px 12px;border-radius:6px;border:1px solid #e5e7eb;text-align:center;">
+                    <span>📅</span> This year → Next year
+                    <br><strong style="color:#667eea;">~365 days</strong>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+<script>
+    // =============================================
+    // تعيين التاريخ الافتراضي
+    // =============================================
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const startInput = document.getElementById('start_date');
+        const endInput = document.getElementById('end_date');
+        
+        // إذا كانت الحقول فارغة، نضع تواريخ افتراضية
+        if (!startInput.value) {
+            const today = new Date();
+            const yesterday = new Date(today);
+            yesterday.setDate(today.getDate() - 30);
+            startInput.value = yesterday.toISOString().split('T')[0];
+        }
+        
+        if (!endInput.value) {
+            const today = new Date();
+            endInput.value = today.toISOString().split('T')[0];
+        }
+    });
+</script>
+
+{% endblock %}

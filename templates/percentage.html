@@ -1,0 +1,783 @@
+{% extends "base.html" %}
+
+{% block title %}
+Percentage Calculator - Smart Tools
+{% endblock %}
+
+
+{% block content %}
+
+<div class="percentage-page">
+
+    <!-- ==========================================
+         Header
+    =========================================== -->
+
+    <div class="percentage-top">
+
+        <div>
+
+            <h1>
+                Percentage Calculators
+            </h1>
+
+            <p>
+                Choose the calculation you need
+            </p>
+
+        </div>
+
+
+        <div class="percentage-links">
+
+            <a
+                href="/"
+                class="small-nav-button"
+            >
+                🏠 Home
+            </a>
+
+
+            <a
+                href="/history"
+                class="small-nav-button"
+            >
+                📜 History
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- ==========================================
+         Calculator Grid
+    =========================================== -->
+
+    <div class="percentage-grid">
+
+
+        <!-- ======================================
+             1. X% of Y
+        ======================================= -->
+
+        <div
+            class="percentage-card"
+            id="percentage_of"
+        >
+
+            <div class="percentage-card-icon">
+                %
+            </div>
+
+
+            <h2>
+                X% of Y
+            </h2>
+
+
+            <p class="card-description">
+                Find a percentage of a number.
+            </p>
+
+
+            <form class="percentage-form">
+
+                <input
+                    type="hidden"
+                    name="calculation_type"
+                    value="percentage_of"
+                >
+
+
+                <input
+                    type="number"
+                    name="percentage"
+                    step="any"
+                    placeholder="Percentage"
+                    required
+                >
+
+
+                <input
+                    type="number"
+                    name="number"
+                    step="any"
+                    placeholder="Number"
+                    required
+                >
+
+
+                <button
+                    type="submit"
+                    class="percentage-button"
+                >
+                    Calculate
+                </button>
+
+            </form>
+
+
+            <div
+                class="card-result"
+                style="display: none;"
+            >
+
+                <span>
+                    Result
+                </span>
+
+                <strong></strong>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- ======================================
+             2. What % is X of Y?
+        ======================================= -->
+
+        <div
+            class="percentage-card"
+            id="what_percentage"
+        >
+
+            <div class="percentage-card-icon">
+                %
+            </div>
+
+
+            <h2>
+                What % is X of Y?
+            </h2>
+
+
+            <p class="card-description">
+                Find what percentage one number
+                is of another.
+            </p>
+
+
+            <form class="percentage-form">
+
+                <input
+                    type="hidden"
+                    name="calculation_type"
+                    value="what_percentage"
+                >
+
+
+                <input
+                    type="number"
+                    name="number1"
+                    step="any"
+                    placeholder="X"
+                    required
+                >
+
+
+                <input
+                    type="number"
+                    name="number2"
+                    step="any"
+                    placeholder="Y"
+                    required
+                >
+
+
+                <button
+                    type="submit"
+                    class="percentage-button"
+                >
+                    Calculate
+                </button>
+
+            </form>
+
+
+            <div
+                class="card-result"
+                style="display: none;"
+            >
+
+                <span>
+                    Result
+                </span>
+
+                <strong></strong>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- ======================================
+             3. Increase / Decrease
+        ======================================= -->
+
+        <div
+            class="percentage-card"
+            id="change"
+        >
+
+            <div class="percentage-card-icon">
+                ↗
+            </div>
+
+
+            <h2>
+                Increase / Decrease
+            </h2>
+
+
+            <p class="card-description">
+                Calculate the percentage change.
+            </p>
+
+
+            <form class="percentage-form">
+
+                <input
+                    type="hidden"
+                    name="calculation_type"
+                    value="change"
+                >
+
+
+                <input
+                    type="number"
+                    name="old_value"
+                    step="any"
+                    placeholder="Original value"
+                    required
+                >
+
+
+                <input
+                    type="number"
+                    name="new_value"
+                    step="any"
+                    placeholder="New value"
+                    required
+                >
+
+
+                <button
+                    type="submit"
+                    class="percentage-button"
+                >
+                    Calculate
+                </button>
+
+            </form>
+
+
+            <div
+                class="card-result"
+                style="display: none;"
+            >
+
+                <span>
+                    Result
+                </span>
+
+                <strong></strong>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- ======================================
+             4. Add Percentage
+        ======================================= -->
+
+        <div
+            class="percentage-card"
+            id="add_percentage"
+        >
+
+            <div class="percentage-card-icon">
+                +
+            </div>
+
+
+            <h2>
+                Add Percentage
+            </h2>
+
+
+            <p class="card-description">
+                Add a percentage to a number.
+            </p>
+
+
+            <form class="percentage-form">
+
+                <input
+                    type="hidden"
+                    name="calculation_type"
+                    value="add_percentage"
+                >
+
+
+                <input
+                    type="number"
+                    name="add_number"
+                    step="any"
+                    placeholder="Number"
+                    required
+                >
+
+
+                <input
+                    type="number"
+                    name="add_percentage"
+                    step="any"
+                    placeholder="Percentage"
+                    required
+                >
+
+
+                <button
+                    type="submit"
+                    class="percentage-button"
+                >
+                    Calculate
+                </button>
+
+            </form>
+
+
+            <div
+                class="card-result"
+                style="display: none;"
+            >
+
+                <span>
+                    Final Value
+                </span>
+
+                <strong></strong>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- ======================================
+             5. Subtract Percentage
+        ======================================= -->
+
+        <div
+            class="percentage-card"
+            id="subtract_percentage"
+        >
+
+            <div class="percentage-card-icon">
+                −
+            </div>
+
+
+            <h2>
+                Subtract Percentage
+            </h2>
+
+
+            <p class="card-description">
+                Subtract a percentage from a number.
+            </p>
+
+
+            <form class="percentage-form">
+
+                <input
+                    type="hidden"
+                    name="calculation_type"
+                    value="subtract_percentage"
+                >
+
+
+                <input
+                    type="number"
+                    name="subtract_number"
+                    step="any"
+                    placeholder="Number"
+                    required
+                >
+
+
+                <input
+                    type="number"
+                    name="subtract_percentage"
+                    step="any"
+                    placeholder="Percentage"
+                    required
+                >
+
+
+                <button
+                    type="submit"
+                    class="percentage-button"
+                >
+                    Calculate
+                </button>
+
+            </form>
+
+
+            <div
+                class="card-result"
+                style="display: none;"
+            >
+
+                <span>
+                    Final Value
+                </span>
+
+                <strong></strong>
+
+            </div>
+
+        </div>
+
+
+    </div>
+
+</div>
+
+
+
+<!-- ==========================================
+     JavaScript
+=========================================== -->
+
+<script>
+
+
+    /* =========================================
+       Calculator Submit
+    ========================================= */
+
+    document
+        .querySelectorAll(".percentage-form")
+        .forEach(function(form) {
+
+
+            form.addEventListener(
+                "submit",
+                async function(event) {
+
+                    event.preventDefault();
+
+
+                    const card =
+                        form.closest(
+                            ".percentage-card"
+                        );
+
+
+                    const button =
+                        form.querySelector(
+                            "button"
+                        );
+
+
+                    const resultBox =
+                        card.querySelector(
+                            ".card-result"
+                        );
+
+
+                    const resultValue =
+                        resultBox.querySelector(
+                            "strong"
+                        );
+
+
+                    const originalText =
+                        button.textContent;
+
+
+                    button.textContent =
+                        "Calculating...";
+
+
+                    button.disabled =
+                        true;
+
+
+                    const formData =
+                        new FormData(form);
+
+
+                    try {
+
+                        const response =
+                            await fetch(
+                                "/percentage",
+                                {
+
+                                    method: "POST",
+
+                                    body: formData,
+
+                                    headers: {
+
+                                        "X-Requested-With":
+                                            "XMLHttpRequest"
+
+                                    }
+
+                                }
+                            );
+
+
+                        const data =
+                            await response.json();
+
+
+                        if (
+                            typeof data.result
+                            === "number"
+                        ) {
+
+                            resultValue.textContent =
+                                Number(
+                                    data.result
+                                ).toFixed(2);
+
+
+                            if (
+                                data.result_suffix
+                            ) {
+
+                                resultValue.textContent +=
+                                    data.result_suffix;
+
+                            }
+
+
+                            resultBox
+                                .querySelector(
+                                    "span"
+                                )
+                                .textContent =
+                                data.result_label
+                                || "Result";
+
+
+                            resultBox.style.display =
+                                "flex";
+
+
+                        } else {
+
+                            resultValue.textContent =
+                                data.result;
+
+
+                            resultBox
+                                .querySelector(
+                                    "span"
+                                )
+                                .textContent =
+                                "Error";
+
+
+                            resultBox.style.display =
+                                "flex";
+
+                        }
+
+
+                    } catch (error) {
+
+                        console.error(
+                            error
+                        );
+
+
+                        resultValue.textContent =
+                            "Something went wrong.";
+
+
+                        resultBox
+                            .querySelector(
+                                "span"
+                            )
+                            .textContent =
+                            "Error";
+
+
+                        resultBox.style.display =
+                            "flex";
+
+                    }
+
+
+                    finally {
+
+                        button.textContent =
+                            originalText;
+
+                        button.disabled =
+                            false;
+
+                    }
+
+                }
+            );
+
+        });
+
+
+
+    /* =========================================
+       Keyboard Navigation
+    ========================================= */
+
+    document
+        .querySelectorAll(
+            ".percentage-card input[type='number']"
+        )
+        .forEach(function(input) {
+
+
+            input.addEventListener(
+                "keydown",
+                function(event) {
+
+
+                    /* ==========================
+                       ENTER
+                    ========================== */
+
+                    if (
+                        event.key === "Enter"
+                    ) {
+
+                        event.preventDefault();
+
+
+                        const form =
+                            input.closest(
+                                ".percentage-form"
+                            );
+
+
+                        if (form) {
+
+                            form.requestSubmit();
+
+                        }
+
+                        return;
+
+                    }
+
+
+                    /* ==========================
+                       DOWN ARROW
+                       Go to next input
+                    ========================== */
+
+                    if (
+                        event.key === "ArrowDown"
+                    ) {
+
+                        event.preventDefault();
+
+
+                        const form =
+                            input.closest(
+                                ".percentage-form"
+                            );
+
+
+                        const inputs =
+                            Array.from(
+                                form.querySelectorAll(
+                                    "input[type='number']"
+                                )
+                            );
+
+
+                        const currentIndex =
+                            inputs.indexOf(input);
+
+
+                        if (
+                            currentIndex <
+                            inputs.length - 1
+                        ) {
+
+                            inputs[
+                                currentIndex + 1
+                            ].focus();
+
+                        }
+
+                        return;
+
+                    }
+
+
+                    /* ==========================
+                       UP ARROW
+                       Go to previous input
+                    ========================== */
+
+                    if (
+                        event.key === "ArrowUp"
+                    ) {
+
+                        event.preventDefault();
+
+
+                        const form =
+                            input.closest(
+                                ".percentage-form"
+                            );
+
+
+                        const inputs =
+                            Array.from(
+                                form.querySelectorAll(
+                                    "input[type='number']"
+                                )
+                            );
+
+
+                        const currentIndex =
+                            inputs.indexOf(input);
+
+
+                        if (
+                            currentIndex > 0
+                        ) {
+
+                            inputs[
+                                currentIndex - 1
+                            ].focus();
+
+                        }
+
+                        return;
+
+                    }
+
+                }
+            );
+
+        });
+
+</script>
+
+
+{% endblock %}

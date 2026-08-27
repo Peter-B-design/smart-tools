@@ -1,1 +1,522 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Smart Tools{% endblock %}</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        /* =========================================================
+           HEADER
+        ========================================================= */
 
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            flex-wrap: wrap;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 12px 20px;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #222;
+            text-decoration: none;
+        }
+
+        /* =========================================================
+           HOME NAV BUTTON
+        ========================================================= */
+
+        .home-nav-btn {
+            padding: 10px 18px;
+            background: #222;
+            color: #fff;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .home-nav-btn:hover {
+            background: #444;
+            transform: translateY(-1px);
+        }
+
+        .home-nav-btn.active {
+            background: #667eea;
+        }
+
+        /* =========================================================
+           DROPDOWN MENU - قائمة منسدلة
+        ========================================================= */
+
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropdown-btn {
+            background: #667eea;
+            color: #fff;
+            padding: 10px 18px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .dropdown-btn:hover {
+            background: #5b6fd4;
+            transform: translateY(-1px);
+        }
+
+        .dropdown-btn .arrow {
+            font-size: 12px;
+            transition: transform 0.3s ease;
+        }
+
+        .dropdown.active .dropdown-btn .arrow {
+            transform: rotate(180deg);
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: #fff;
+            min-width: 200px;
+            border-radius: 12px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.12);
+            border: 1px solid #e5e7eb;
+            padding: 8px 0;
+            z-index: 1000;
+            margin-top: 6px;
+            animation: dropdownFade 0.25s ease;
+        }
+
+        @keyframes dropdownFade {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .dropdown.active .dropdown-content {
+            display: block;
+        }
+
+        .dropdown-content a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 18px;
+            color: #333;
+            font-size: 14px;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .dropdown-content a:hover {
+            background: #f5f7fb;
+            border-left-color: #667eea;
+            color: #667eea;
+        }
+
+        .dropdown-content a.active {
+            background: #f0f4ff;
+            border-left-color: #667eea;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .dropdown-content .divider {
+            height: 1px;
+            background: #e5e7eb;
+            margin: 6px 12px;
+        }
+
+        /* =========================================================
+           HEADER RIGHT
+        ========================================================= */
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .date-time-box {
+            text-align: right;
+            line-height: 1.2;
+        }
+
+        .current-day {
+            font-size: 12px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .current-time {
+            font-size: 16px;
+            font-weight: 700;
+            color: #222;
+        }
+
+        .weather-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 12px;
+            border-radius: 10px;
+            background: #f5f7fb;
+            border: 1px solid #e8ecf5;
+        }
+
+        .weather-icon {
+            font-size: 22px;
+        }
+
+        .weather-info {
+            line-height: 1.15;
+        }
+
+        .temperature {
+            font-size: 16px;
+            font-weight: 700;
+            color: #222;
+        }
+
+        .weather-description {
+            font-size: 10px;
+            opacity: 0.7;
+            color: #555;
+        }
+
+        .weather-location {
+            font-size: 10px;
+            opacity: 0.5;
+            color: #777;
+        }
+
+        /* =========================================================
+           MAIN & FOOTER
+        ========================================================= */
+
+        main {
+            min-height: calc(100vh - 160px);
+            padding: 20px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px 20px;
+            color: #777;
+            font-size: 13px;
+            border-top: 1px solid #e5e7eb;
+            margin-top: 20px;
+        }
+
+        /* =========================================================
+           RESPONSIVE
+        ========================================================= */
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+
+            .logo {
+                text-align: center;
+            }
+
+            .header-right {
+                justify-content: center;
+                flex-direction: column;
+                align-items: center;
+                gap: 8px;
+            }
+
+            .date-time-box {
+                text-align: center;
+            }
+
+            .dropdown-content {
+                left: 50%;
+                transform: translateX(-50%);
+                min-width: 220px;
+            }
+
+            .dropdown.active .dropdown-content {
+                transform: translateX(-50%) translateY(0);
+            }
+
+            @keyframes dropdownFade {
+                from { opacity: 0; transform: translateX(-50%) translateY(-10px); }
+                to { opacity: 1; transform: translateX(-50%) translateY(0); }
+            }
+
+            .home-nav-btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .dropdown-btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header-content {
+                padding: 8px 12px;
+            }
+
+            .logo {
+                font-size: 20px;
+            }
+
+            .home-nav-btn {
+                font-size: 13px;
+                padding: 8px 14px;
+            }
+
+            .dropdown-btn {
+                font-size: 13px;
+                padding: 8px 14px;
+            }
+
+            .dropdown-content {
+                min-width: 180px;
+            }
+
+            .dropdown-content a {
+                font-size: 13px;
+                padding: 8px 14px;
+            }
+
+            .current-day {
+                font-size: 11px;
+            }
+
+            .current-time {
+                font-size: 14px;
+            }
+
+            .temperature {
+                font-size: 14px;
+            }
+
+            .weather-icon {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="header-content">
+
+            <!-- ========== LOGO ========== -->
+            <a href="/" class="logo">🔧 Smart Tools</a>
+
+            <!-- ========== HOME BUTTON + DROPDOWN ========== -->
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+
+                <!-- Home Button -->
+                <a href="/" class="home-nav-btn">🏠 Home</a>
+
+                <!-- Dropdown Menu -->
+                <div class="dropdown" id="mainDropdown">
+                    <button class="dropdown-btn" onclick="toggleDropdown()">
+                        📋 All Tools
+                        <span class="arrow">▼</span>
+                    </button>
+                    <div class="dropdown-content">
+                        <a href="/age" class="{% if request.path == '/age' %}active{% endif %}">🎂 Age Calculator</a>
+                        <a href="/calculator" class="{% if request.path == '/calculator' %}active{% endif %}">🧮 Calculator</a>
+                        <a href="/percentage" class="{% if request.path == '/percentage' %}active{% endif %}">% Percentage</a>
+                        <a href="/discount" class="{% if request.path == '/discount' %}active{% endif %}">💰 Discount</a>
+                        <a href="/bmi" class="{% if request.path == '/bmi' %}active{% endif %}">📊 BMI</a>
+                        <a href="/word-counter" class="{% if request.path == '/word-counter' %}active{% endif %}">📝 Word Counter</a>
+                        <a href="/timer" class="{% if request.path == '/timer' %}active{% endif %}">⏱️ Timer</a>
+                        <a href="/loan" class="{% if request.path == '/loan' %}active{% endif %}">🏦 Loan</a>
+                        <a href="/date-difference" class="{% if request.path == '/date-difference' %}active{% endif %}">📅 Date Diff</a>
+                        <a href="/gold" class="{% if request.path == '/gold' %}active{% endif %}">🏆 Gold Price</a>
+                        <a href="/currency" class="{% if request.path == '/currency' %}active{% endif %}">💱 Currency</a>
+                        <div class="divider"></div>
+                        <a href="/history" class="{% if request.path == '/history' %}active{% endif %}">📜 History</a>
+                        <a href="/gold" class="{% if request.path == '/gold' %}active{% endif %}">🏆 Gold Price</a>                    
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ========== HEADER RIGHT ========== -->
+            <div class="header-right">
+
+                <!-- ====== Date & Time ====== -->
+                <div class="date-time-box">
+                    <div class="current-day" id="current-day">Loading...</div>
+                    <div class="current-time" id="current-time">--:--:--</div>
+                </div>
+
+                <!-- ====== Weather ====== -->
+                <div class="weather-box">
+                    <div class="weather-icon" id="weather-icon">🌤️</div>
+                    <div class="weather-info">
+                        <div class="temperature" id="temperature">--°C</div>
+                        <div class="weather-description" id="weather-description">Loading...</div>
+                        <div class="weather-location" id="weather-location">Detecting...</div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </header>
+
+    <!-- ========== MAIN CONTENT ========== -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- ========== FOOTER ========== -->
+    <footer>
+        <p>Smart Tools - Built with Python & Flask</p>
+    </footer>
+
+    <!-- ========== SCRIPTS ========== -->
+    <script src="/static/script.js"></script>
+
+    <script>
+        // =============================================
+        // DROPDOWN TOGGLE
+        // =============================================
+
+        function toggleDropdown() {
+            const dropdown = document.getElementById('mainDropdown');
+            dropdown.classList.toggle('active');
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(event) {
+            const dropdown = document.getElementById('mainDropdown');
+            if (!dropdown.contains(event.target)) {
+                dropdown.classList.remove('active');
+            }
+        });
+
+        // Close dropdown when pressing Escape
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                document.getElementById('mainDropdown').classList.remove('active');
+            }
+        });
+
+        // =============================================
+        // DATE AND TIME
+        // =============================================
+
+        function updateDateTime() {
+            const now = new Date();
+            document.getElementById("current-day").textContent = now.toLocaleDateString("en-US", {
+                weekday: "long",
+                month: "long",
+                day: "numeric",
+                year: "numeric"
+            });
+            document.getElementById("current-time").textContent = now.toLocaleTimeString("en-US", {
+                hour: "2-digit",
+                minute: "2-digit",
+                second: "2-digit"
+            });
+        }
+        updateDateTime();
+        setInterval(updateDateTime, 1000);
+
+        // =============================================
+        // WEATHER
+        // =============================================
+
+        function loadWeather() {
+            if (!navigator.geolocation) {
+                document.getElementById("weather-location").textContent = "Cairo";
+                return;
+            }
+            navigator.geolocation.getCurrentPosition(
+                function(pos) {
+                    const lat = pos.coords.latitude;
+                    const lon = pos.coords.longitude;
+                    fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&temperature_unit=celsius`)
+                        .then(r => r.json())
+                        .then(data => {
+                            if (data.current) {
+                                document.getElementById("temperature").textContent = data.current.temperature_2m + "°C";
+                                const codes = {
+                                    0: "☀️ Clear",
+                                    1: "🌤️ Mainly clear",
+                                    2: "⛅ Partly cloudy",
+                                    3: "☁️ Overcast",
+                                    45: "🌫️ Fog",
+                                    48: "🌫️ Fog",
+                                    51: "🌦️ Drizzle",
+                                    53: "🌦️ Drizzle",
+                                    55: "🌧️ Drizzle",
+                                    61: "🌦️ Rain",
+                                    63: "🌧️ Rain",
+                                    65: "🌧️ Rain",
+                                    71: "🌨️ Snow",
+                                    73: "❄️ Snow",
+                                    75: "❄️ Snow",
+                                    80: "🌦️ Showers",
+                                    81: "🌧️ Showers",
+                                    82: "🌧️ Showers",
+                                    95: "⛈️ Thunder",
+                                    96: "⛈️ Thunder",
+                                    99: "⛈️ Thunder"
+                                };
+                                const code = data.current.weather_code;
+                                document.getElementById("weather-description").textContent = codes[code] || "🌤️ Clear";
+                            }
+                        });
+                    fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=10`)
+                        .then(r => r.json())
+                        .then(data => {
+                            const addr = data.address || {};
+                            const city = addr.city || addr.town || addr.village || addr.municipality || "Current location";
+                            document.getElementById("weather-location").textContent = city;
+                        })
+                        .catch(() => {
+                            document.getElementById("weather-location").textContent = "Current location";
+                        });
+                },
+                function() {
+                    document.getElementById("weather-location").textContent = "Cairo";
+                }
+            );
+        }
+        loadWeather();
+        setInterval(loadWeather, 600000);
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,326 @@
+{% extends "base.html" %}
+
+{% block title %}BMI Calculator - Smart Tools{% endblock %}
+
+{% block content %}
+
+<div class="tool-page-container">
+
+    <div class="tool-navigation">
+        <a href="/" class="back-button">← Back to Tools</a>
+        <a href="/" class="home-button">🏠 Home</a>
+    </div>
+
+    <section class="card" style="max-width:650px;margin:0 auto;">
+
+        <h1>📊 BMI Calculator</h1>
+        <p class="description">
+            Calculate your Body Mass Index and get personalized health insights.
+        </p>
+
+        <!-- ==========================================
+             نموذج الإدخال
+        =========================================== -->
+
+        <form method="POST" id="bmiForm">
+
+            <!-- اختيار الوحدات -->
+            <div style="display:flex;gap:10px;margin-bottom:15px;">
+
+                <button type="button" id="metricBtn" onclick="setUnit('metric')" 
+                    style="flex:1;padding:10px;border:2px solid #667eea;border-radius:8px;background:#667eea;color:#fff;font-weight:600;cursor:pointer;transition:all 0.3s;">
+                    📏 Metric
+                </button>
+
+                <button type="button" id="imperialBtn" onclick="setUnit('imperial')" 
+                    style="flex:1;padding:10px;border:2px solid #d9dce3;border-radius:8px;background:#fff;color:#555;font-weight:600;cursor:pointer;transition:all 0.3s;">
+                    📐 Imperial
+                </button>
+
+            </div>
+
+            <input type="hidden" id="unitInput" name="unit" value="metric">
+
+            <!-- الوزن -->
+            <div class="input-group">
+                <label for="weight" id="weightLabel">Weight (kg)</label>
+                <input 
+                    type="number" 
+                    id="weight" 
+                    name="weight" 
+                    step="0.1" 
+                    min="1"
+                    placeholder="Enter your weight"
+                    value="{{ request.form.get('weight', '') }}"
+                    required
+                    autofocus
+                >
+            </div>
+
+            <!-- الطول -->
+            <div class="input-group">
+                <label for="height" id="heightLabel">Height (cm)</label>
+                <input 
+                    type="number" 
+                    id="height" 
+                    name="height" 
+                    step="0.1" 
+                    min="1"
+                    placeholder="Enter your height"
+                    value="{{ request.form.get('height', '') }}"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="main-button">
+                📊 Calculate BMI
+            </button>
+
+        </form>
+
+        <!-- ==========================================
+             الأخطاء
+        =========================================== -->
+
+        {% if error %}
+
+            <div class="error-message" style="margin-top:20px;">
+                ⚠️ {{ error }}
+            </div>
+
+        {% endif %}
+
+        <!-- ==========================================
+             النتائج
+        =========================================== -->
+
+        {% if result %}
+
+            <div class="result-container" style="margin-top:30px;">
+
+                <!-- ==============================
+                     النتيجة الرئيسية
+                =============================== -->
+
+                <div style="text-align:center;padding:20px;background:{{ result.color }}10;border-radius:14px;border:2px solid {{ result.color }};">
+
+                    <div style="font-size:48px;font-weight:700;color:{{ result.color }};">
+                        {{ result.bmi }}
+                    </div>
+
+                    <div style="font-size:18px;font-weight:600;color:{{ result.color }};margin-top:5px;">
+                        {{ result.emoji }} {{ result.category }}
+                    </div>
+
+                    <div style="font-size:13px;color:#666;margin-top:5px;">
+                        Weight: {{ result.weight }} kg | Height: {{ result.height }} cm
+                    </div>
+
+                </div>
+
+                <!-- ==============================
+                     شريط BMI (مضبوط)
+                =============================== -->
+
+                <div style="margin-top:20px;position:relative;height:20px;background:#e5e7eb;border-radius:10px;overflow:hidden;">
+
+                    <!-- أقسام الشريط -->
+                    <div style="position:absolute;left:0%;top:0;height:100%;width:18.5%;background:#f59e0b;"></div>
+                    <div style="position:absolute;left:18.5%;top:0;height:100%;width:6.5%;background:#22c55e;"></div>
+                    <div style="position:absolute;left:25%;top:0;height:100%;width:5%;background:#f59e0b;"></div>
+                    <div style="position:absolute;left:30%;top:0;height:100%;width:5%;background:#ef4444;"></div>
+                    <div style="position:absolute;left:35%;top:0;height:100%;width:5%;background:#dc2626;"></div>
+                    <div style="position:absolute;left:40%;top:0;height:100%;width:60%;background:#b91c1c;border-radius:0 10px 10px 0;"></div>
+
+                    <!-- مؤشر BMI (مضبوط) -->
+                    {% if result.bmi <= 50 %}
+                        {% set bmi_percent = (result.bmi / 50 * 100) %}
+                    {% elif result.bmi <= 60 %}
+                        {% set bmi_percent = 95 %}
+                    {% else %}
+                        {% set bmi_percent = 98 %}
+                    {% endif %}
+
+                    <div style="position:absolute;left:{{ bmi_percent }}%;top:-5px;transform:translateX(-50%);width:14px;height:30px;background:#222;border-radius:3px;z-index:10;box-shadow:0 2px 8px rgba(0,0,0,0.3);">
+                        <div style="position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-size:11px;color:#222;font-weight:700;white-space:nowrap;background:rgba(255,255,255,0.9);padding:2px 6px;border-radius:4px;">
+                            {{ result.bmi }}
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- ==============================
+                     التصنيفات
+                =============================== -->
+
+                <div style="display:flex;justify-content:space-between;font-size:10px;color:#888;margin-top:5px;padding:0 2px;">
+                    <span>Underweight</span>
+                    <span>Normal</span>
+                    <span>Overweight</span>
+                    <span>Obese I</span>
+                    <span>Obese II</span>
+                    <span>Obese III</span>
+                </div>
+
+                <!-- ==============================
+                     النصيحة
+                =============================== -->
+
+                <div style="margin-top:20px;padding:16px 18px;background:#f8f9fb;border-radius:12px;border:1px solid #e5e7eb;">
+                    <div style="font-size:14px;font-weight:600;color:#333;">💡 {{ result.advice }}</div>
+                </div>
+
+                <!-- ==============================
+                     النصائح
+                =============================== -->
+
+                <div style="margin-top:15px;padding:16px 18px;background:#f0fdf4;border-radius:12px;border:1px solid #bbf7d0;">
+
+                    <div style="font-size:14px;font-weight:600;color:#15803d;margin-bottom:10px;">
+                        ✅ Tips for a healthier lifestyle
+                    </div>
+
+                    <ul style="margin:0;padding-left:20px;font-size:13px;color:#166534;line-height:1.8;">
+                        {% for tip in result.tips %}
+                            <li>{{ tip }}</li>
+                        {% endfor %}
+                    </ul>
+
+                </div>
+
+            </div>
+
+        {% endif %}
+
+        <!-- ==========================================
+             جدول تصنيفات BMI
+        =========================================== -->
+
+        <div style="margin-top:25px;padding:16px;background:#f5f7fb;border-radius:12px;border:1px solid #e5e7eb;">
+
+            <div style="font-size:14px;font-weight:600;margin-bottom:10px;">📋 BMI Categories</div>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px;font-size:12px;">
+
+                <div style="background:#fef3c7;padding:8px 10px;border-radius:6px;text-align:center;border:1px solid #fcd34d;">
+                    <strong style="color:#92400e;">Underweight</strong>
+                    <br><span style="color:#666;">Below 18.5</span>
+                </div>
+
+                <div style="background:#dcfce7;padding:8px 10px;border-radius:6px;text-align:center;border:1px solid #86efac;">
+                    <strong style="color:#166534;">Normal</strong>
+                    <br><span style="color:#666;">18.5 – 24.9</span>
+                </div>
+
+                <div style="background:#fef3c7;padding:8px 10px;border-radius:6px;text-align:center;border:1px solid #fcd34d;">
+                    <strong style="color:#92400e;">Overweight</strong>
+                    <br><span style="color:#666;">25 – 29.9</span>
+                </div>
+
+                <div style="background:#fee2e2;padding:8px 10px;border-radius:6px;text-align:center;border:1px solid #fca5a5;">
+                    <strong style="color:#991b1b;">Obese</strong>
+                    <br><span style="color:#666;">30 and above</span>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+<!-- ==========================================
+     JavaScript (معدل)
+========================================== -->
+
+<script>
+    // =============================================
+    // تبديل الوحدات مع الحفاظ على القيم
+    // =============================================
+
+    function setUnit(unit) {
+        const metricBtn = document.getElementById('metricBtn');
+        const imperialBtn = document.getElementById('imperialBtn');
+        const unitInput = document.getElementById('unitInput');
+        const weightLabel = document.getElementById('weightLabel');
+        const heightLabel = document.getElementById('heightLabel');
+        const weightInput = document.getElementById('weight');
+        const heightInput = document.getElementById('height');
+
+        // حفظ القيم الحالية
+        const currentWeight = weightInput.value;
+        const currentHeight = heightInput.value;
+
+        unitInput.value = unit;
+
+        if (unit === 'metric') {
+            // تحديث المظهر
+            metricBtn.style.background = '#667eea';
+            metricBtn.style.color = '#fff';
+            metricBtn.style.borderColor = '#667eea';
+            imperialBtn.style.background = '#fff';
+            imperialBtn.style.color = '#555';
+            imperialBtn.style.borderColor = '#d9dce3';
+            
+            // تحديث التسميات
+            weightLabel.textContent = 'Weight (kg)';
+            heightLabel.textContent = 'Height (cm)';
+            weightInput.placeholder = 'Enter your weight in kg';
+            heightInput.placeholder = 'Enter your height in cm';
+            
+            // تحويل القيم إذا كانت موجودة
+            if (currentWeight && currentHeight) {
+                // تحويل من Imperial إلى Metric
+                const weightKg = parseFloat(currentWeight) * 0.453592;
+                const heightCm = parseFloat(currentHeight) * 2.54;
+                weightInput.value = weightKg.toFixed(1);
+                heightInput.value = heightCm.toFixed(1);
+            }
+        } else {
+            // تحديث المظهر
+            imperialBtn.style.background = '#667eea';
+            imperialBtn.style.color = '#fff';
+            imperialBtn.style.borderColor = '#667eea';
+            metricBtn.style.background = '#fff';
+            metricBtn.style.color = '#555';
+            metricBtn.style.borderColor = '#d9dce3';
+            
+            // تحديث التسميات
+            weightLabel.textContent = 'Weight (lbs)';
+            heightLabel.textContent = 'Height (inches)';
+            weightInput.placeholder = 'Enter your weight in pounds';
+            heightInput.placeholder = 'Enter your height in inches';
+            
+            // تحويل القيم إذا كانت موجودة
+            if (currentWeight && currentHeight) {
+                // تحويل من Metric إلى Imperial
+                const weightLbs = parseFloat(currentWeight) / 0.453592;
+                const heightInches = parseFloat(currentHeight) / 2.54;
+                weightInput.value = weightLbs.toFixed(1);
+                heightInput.value = heightInches.toFixed(1);
+            }
+        }
+    }
+
+    // =============================================
+    // منع إرسال النموذج إذا كانت القيم فارغة
+    // =============================================
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('bmiForm');
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                const weight = document.getElementById('weight').value;
+                const height = document.getElementById('height').value;
+                
+                if (!weight || !height || weight <= 0 || height <= 0) {
+                    e.preventDefault();
+                    alert('Please enter valid weight and height (positive numbers).');
+                }
+            });
+        }
+    });
+</script>
+
+{% endblock %}

@@ -1,0 +1,457 @@
+{% extends "base.html" %}
+
+{% block title %}Gold Price Tracker - Smart Tools{% endblock %}
+
+{% block content %}
+
+<div class="tool-page-container">
+
+    <div class="tool-navigation">
+        <a href="/" class="back-button">← Back to Tools</a>
+        <a href="/" class="home-button">🏠 Home</a>
+    </div>
+
+    <section class="card">
+
+        <h1>🏆 Gold Price Tracker</h1>
+
+        <p class="description">
+            Live gold prices from BTC Egypt Gold.
+        </p>
+
+
+        {% if error %}
+
+            <div class="error-message" style="margin-top:20px;">
+                ⚠️ {{ error }}
+            </div>
+
+        {% else %}
+
+
+            <!-- ================================================= -->
+            <!-- GOLD OUNCE -->
+            <!-- ================================================= -->
+
+            <div style="
+                background:linear-gradient(
+                    135deg,
+                    #fef3c7 0%,
+                    #fde68a 100%
+                );
+                border-radius:14px;
+                padding:20px;
+                text-align:center;
+                margin-bottom:20px;
+                border:1px solid #fcd34d;
+            ">
+
+                <div style="
+                    font-size:13px;
+                    color:#92400e;
+                ">
+                    🏅 Gold Spot Price
+                </div>
+
+
+                <div style="
+                    font-size:42px;
+                    font-weight:800;
+                    color:#92400e;
+                ">
+
+                    $
+                    {{ "%.2f"|format(gold_data.ounce.price) }}
+
+                </div>
+
+
+                <div style="
+                    font-size:14px;
+                    color:#92400e;
+                ">
+
+                    per troy ounce
+                    ({{ TROY_OUNCE_GRAMS }} g)
+
+                </div>
+
+
+                <div style="
+                    font-size:12px;
+                    color:#92400e;
+                    opacity:0.7;
+                    margin-top:5px;
+                ">
+
+                    Source:
+                    {{ gold_data.gold_source }}
+
+                    |
+                    Updated:
+                    {{ gold_data.updated }}
+
+                </div>
+
+            </div>
+
+
+
+            <!-- ================================================= -->
+            <!-- USD / EGP -->
+            <!-- ================================================= -->
+
+            <div style="
+                background:#f8fafc;
+                border-radius:12px;
+                padding:15px;
+                margin-bottom:20px;
+                text-align:center;
+                border:1px solid #e5e7eb;
+            ">
+
+                <div style="
+                    font-size:14px;
+                    color:#666;
+                    margin-bottom:8px;
+                ">
+                    💵 USD / EGP
+                </div>
+
+
+                <div style="
+                    display:flex;
+                    justify-content:center;
+                    gap:30px;
+                    flex-wrap:wrap;
+                ">
+
+                    <div>
+
+                        <div style="
+                            font-size:12px;
+                            color:#888;
+                        ">
+                            CBE Buy
+                        </div>
+
+                        <strong>
+                            {{ "%.4f"|format(gold_data.usd_egp.buy) }}
+                            EGP
+                        </strong>
+
+                    </div>
+
+
+                    <div>
+
+                        <div style="
+                            font-size:12px;
+                            color:#888;
+                        ">
+                            CBE Sell
+                        </div>
+
+                        <strong>
+                            {{ "%.4f"|format(gold_data.usd_egp.sell) }}
+                            EGP
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- ================================================= -->
+            <!-- GOLD PER GRAM -->
+            <!-- ================================================= -->
+
+            <h3 style="
+                text-align:center;
+                margin:20px 0 15px;
+            ">
+                💰 Gold Price per Gram
+            </h3>
+
+
+            <div style="
+                display:grid;
+                grid-template-columns:
+                repeat(3,1fr);
+                gap:12px;
+                margin-bottom:20px;
+            ">
+
+
+                {% for carat in [24,21,18] %}
+
+                <div style="
+                    background:#fff;
+                    border-radius:12px;
+                    padding:14px;
+                    text-align:center;
+                    border:1px solid #e5e7eb;
+                    box-shadow:
+                    0 2px 8px rgba(0,0,0,0.04);
+                ">
+
+                    <div style="
+                        font-size:14px;
+                        font-weight:600;
+                        color:#666;
+                    ">
+
+                        عيار {{ carat }}
+
+                    </div>
+
+
+                    <div style="
+                        font-size:22px;
+                        font-weight:700;
+                        color:#333;
+                    ">
+
+                        $
+                        {{ "%.2f"|format(
+                            gold_data.grams_usd[carat]
+                        ) }}
+
+                    </div>
+
+
+                    <div style="
+                        font-size:14px;
+                        color:#888;
+                    ">
+
+                        {{ "%.2f"|format(
+                            gold_data.grams_egp[carat]
+                        ) }}
+
+                        EGP
+
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+
+
+            <!-- ================================================= -->
+            <!-- GOLD BARS -->
+            <!-- ================================================= -->
+
+            <h3 style="
+                text-align:center;
+                margin:20px 0 15px;
+            ">
+                🪙 BTC Gold Bars — 24K
+            </h3>
+
+
+            <div style="
+                display:grid;
+                grid-template-columns:
+                repeat(3,1fr);
+                gap:12px;
+                margin-bottom:20px;
+            ">
+
+
+                {% for weight in [2.5,5,10] %}
+
+                <div style="
+                    background:#fff;
+                    border-radius:12px;
+                    padding:14px;
+                    text-align:center;
+                    border:1px solid #e5e7eb;
+                    box-shadow:
+                    0 2px 8px rgba(0,0,0,0.04);
+                ">
+
+                    <div style="
+                        font-size:14px;
+                        font-weight:600;
+                        color:#666;
+                    ">
+
+                        {{ weight }}g
+
+                    </div>
+
+
+                    {% if gold_data.bars[weight].egp %}
+
+                        <div style="
+                            font-size:20px;
+                            font-weight:700;
+                            color:#333;
+                        ">
+
+                            {{
+                                "{:,.2f}".format(
+                                    gold_data.bars[weight].egp
+                                )
+                            }}
+
+                            EGP
+
+                        </div>
+
+                    {% else %}
+
+                        <div style="
+                            font-size:15px;
+                            color:#999;
+                        ">
+                            Currently unavailable
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+
+
+            <!-- ================================================= -->
+            <!-- GOLD POUND -->
+            <!-- ================================================= -->
+
+            <div style="
+                background:linear-gradient(
+                    135deg,
+                    #fef3c7 0%,
+                    #fde68a 100%
+                );
+                border-radius:12px;
+                padding:16px;
+                text-align:center;
+                border:2px solid #f59e0b;
+                margin-bottom:20px;
+            ">
+
+
+                <div style="
+                    font-size:16px;
+                    font-weight:600;
+                    color:#92400e;
+                ">
+
+                    🪙 Gold Pound
+
+                    <br>
+
+                    8g — 21K
+
+                </div>
+
+
+                {% if gold_data.gold_pound.egp %}
+
+                    <div style="
+                        font-size:28px;
+                        font-weight:700;
+                        color:#92400e;
+                    ">
+
+                        {{
+                            "{:,.2f}".format(
+                                gold_data.gold_pound.egp
+                            )
+                        }}
+
+                        EGP
+
+                    </div>
+
+                {% else %}
+
+                    <div style="
+                        font-size:16px;
+                        color:#92400e;
+                    ">
+                        Currently unavailable
+                    </div>
+
+                {% endif %}
+
+
+            </div>
+
+
+
+            <!-- ================================================= -->
+            <!-- SOURCE -->
+            <!-- ================================================= -->
+
+            <div style="
+                text-align:center;
+                font-size:12px;
+                color:#888;
+                margin-top:10px;
+                line-height:1.7;
+            ">
+
+                Gold source:
+                <strong>
+                    BTC Egypt Gold
+                </strong>
+
+                <br>
+
+                USD/EGP source:
+                <strong>
+                    Central Bank of Egypt
+                </strong>
+
+                <br>
+
+                Last server update:
+                {{ gold_data.updated }}
+
+            </div>
+
+
+            <div style="
+                text-align:center;
+                font-size:12px;
+                color:#888;
+                margin-top:12px;
+            ">
+
+                🔄 Refreshing every 60 seconds
+
+            </div>
+
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+
+<script>
+
+    setTimeout(function() {
+
+        location.reload();
+
+    }, 60000);
+
+</script>
+
+
+{% endblock %}

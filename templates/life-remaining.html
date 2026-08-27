@@ -1,0 +1,265 @@
+{% extends "base.html" %}
+
+{% block title %}Life Remaining Calculator - Smart Tools{% endblock %}
+
+{% block content %}
+
+<div class="tool-page-container">
+
+    <div class="tool-navigation">
+
+        <a href="/" class="back-button">← Back to Tools</a>
+
+        <a href="/" class="home-button">🏠 Home</a>
+
+    </div>
+
+    <section class="card" style="max-width:550px;margin:0 auto;">
+
+        <h1>⏳ Life Remaining</h1>
+
+        <p class="description">
+            See how much of your 80-year life journey you've lived and what remains.
+        </p>
+
+        <form method="POST">
+
+            <div class="input-group">
+
+                <label for="birth_date">🎂 Date of Birth</label>
+
+                <input
+                    type="date"
+                    id="birth_date"
+                    name="birth_date"
+                    required
+                    value="{{ request.form.get('birth_date', '') }}"
+                    autofocus
+                >
+
+            </div>
+
+            <button type="submit" class="main-button">
+                ⏳ Calculate Life Remaining
+            </button>
+
+        </form>
+
+        {% if error %}
+
+            <div class="error-message" style="margin-top:20px;">
+                ⚠️ {{ error }}
+            </div>
+
+        {% endif %}
+
+
+        {% if result %}
+
+            <div class="result-container" style="margin-top:25px;">
+
+                <!-- ==============================
+                     الملخص
+                =============================== -->
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:15px;">
+
+                    <div style="background:#f5f7fb;border-radius:10px;padding:14px;text-align:center;border:1px solid #e5e7eb;">
+
+                        <div style="font-size:11px;color:#888;">
+                            Age Today
+                        </div>
+
+                        <div style="font-size:22px;font-weight:700;color:#667eea;">
+                            {{ result.current_age_years }}y
+                        </div>
+
+                        <div style="font-size:11px;color:#999;">
+                            {{ result.current_age_months }}m
+                            {{ result.current_age_days }}d
+                        </div>
+
+                    </div>
+
+
+                    <div style="background:#f5f7fb;border-radius:10px;padding:14px;text-align:center;border:1px solid #e5e7eb;">
+
+                        <div style="font-size:11px;color:#888;">
+                            Life Remaining
+                        </div>
+
+                        <div style="font-size:22px;font-weight:700;color:#22c55e;">
+                            {{ result.remaining_years }}y
+                        </div>
+
+                        <div style="font-size:11px;color:#999;">
+                            {{ result.remaining_months }}m
+                            {{ result.remaining_days }}d
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ==============================
+                     الشريط
+                =============================== -->
+
+                <div style="margin:12px 0;position:relative;height:22px;background:#e5e7eb;border-radius:11px;overflow:hidden;">
+
+                    <div
+                        style="position:absolute;left:0;top:0;height:100%;width:{{ result.percentage_used }}%;background:linear-gradient(90deg,#667eea,#764ba2);border-radius:11px 0 0 11px;transition:width 1s ease;"
+                    >
+
+                        <div
+                            style="position:absolute;right:-30px;top:50%;transform:translateY(-50%);font-size:10px;color:#fff;font-weight:700;white-space:nowrap;"
+                        >
+                            {{ result.percentage_used }}%
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div style="display:flex;justify-content:space-between;font-size:11px;color:#888;padding:0 4px;">
+
+                    <span>Born</span>
+
+                    <span>
+                        Used {{ result.percentage_used }}%
+                    </span>
+
+                    <span>80 Years</span>
+
+                </div>
+
+
+                <!-- ==============================
+                     التفاصيل
+                =============================== -->
+
+                <div
+                    style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:15px;padding:14px;background:#f8f9fb;border-radius:10px;border:1px solid #e5e7eb;"
+                >
+
+                    <div style="font-size:12px;color:#666;">
+
+                        <strong>Born:</strong>
+
+                        <span style="color:#333;">
+                            {{ result.birth_date }}
+                        </span>
+
+                    </div>
+
+
+                    <div style="font-size:12px;color:#666;">
+
+                        <strong>Today:</strong>
+
+                        <span style="color:#333;">
+                            {{ result.today }}
+                        </span>
+
+                    </div>
+
+
+                    <div style="font-size:12px;color:#666;">
+
+                        <strong>Expected End:</strong>
+
+                        <span style="color:#333;">
+                            {{ result.end_date }}
+                        </span>
+
+                    </div>
+
+
+                    <div style="font-size:12px;color:#666;">
+
+                        <strong>Life Used:</strong>
+
+                        <span style="color:#667eea;">
+                            {{ result.life_used }}
+                        </span>
+
+                    </div>
+
+
+                    <div style="font-size:12px;color:#666;">
+
+                        <strong>Life Remaining:</strong>
+
+                        <span style="color:#22c55e;">
+                            {{ result.life_remaining }}
+                        </span>
+
+                    </div>
+
+
+                    <div style="font-size:12px;color:#666;">
+
+                        <strong>Days Remaining:</strong>
+
+                        <span style="color:#f59e0b;">
+                            {{ "{:,}".format(result.remaining_total_days) }}
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ==============================
+                     نصيحة
+                =============================== -->
+
+                <div
+                    style="margin-top:12px;padding:12px 16px;background:#e8f0fe;border-radius:10px;border:1px solid #b8d8f0;"
+                >
+
+                    <div
+                        style="display:flex;align-items:center;gap:8px;font-size:12px;color:#2c6b8f;"
+                    >
+
+                        <span style="font-size:18px;">
+                            💡
+                        </span>
+
+                        <span>
+
+                            {% if result.percentage_used < 25 %}
+
+                                You're in the early stages of life! So much ahead.
+
+                            {% elif result.percentage_used < 50 %}
+
+                                Halfway through your journey. Make every moment count!
+
+                            {% elif result.percentage_used < 75 %}
+
+                                You've lived a rich life. Time is precious.
+
+                            {% else %}
+
+                                Every day is a gift. Enjoy every moment!
+
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+{% endblock %}

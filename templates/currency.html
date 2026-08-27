@@ -1,0 +1,323 @@
+{% extends "base.html" %}
+
+{% block title %}Currency Converter - Smart Tools{% endblock %}
+
+{% block content %}
+
+<div class="currency-page">
+
+    <a href="/" class="back-button">← Back to Tools</a>
+
+    <div class="currency-card">
+
+        <div class="currency-header">
+            <div class="currency-icon">💱</div>
+            <h1>Currency Converter</h1>
+            <p>Convert USD to EGP using the latest exchange rate</p>
+        </div>
+
+        <!-- ==========================================
+             عرض سعر الصرف الحالي
+        =========================================== -->
+
+        <div class="rate-source" id="rateDisplay">
+
+            <div class="rate-source-title">
+                💵 Current Exchange Rate
+                <span style="font-size:12px;font-weight:normal;opacity:0.6;margin-left:10px;">
+                    <span id="updateStatus">✅ Live</span>
+                </span>
+            </div>
+
+            <div class="rate-grid">
+
+                <div class="rate-box">
+                    <span>USD Buy</span>
+                    <strong id="rateBuy">
+                        {% if rate_data and rate_data.buy %}
+                            {{ "%.2f"|format(rate_data.buy) }}
+                        {% else %}
+                            --.-- 
+                        {% endif %}
+                    </strong>
+                    <small>EGP</small>
+                </div>
+
+                <div class="rate-box">
+                    <span>USD Sell</span>
+                    <strong id="rateSell">
+                        {% if rate_data and rate_data.sell %}
+                            {{ "%.2f"|format(rate_data.sell) }}
+                        {% else %}
+                            --.-- 
+                        {% endif %}
+                    </strong>
+                    <small>EGP</small>
+                </div>
+
+            </div>
+
+            <div class="rate-date">
+                📅 Updated: 
+                <span id="rateDate">
+                    {% if rate_data and rate_data.date %}
+                        {{ rate_data.date }}
+                    {% else %}
+                        Not available
+                    {% endif %}
+                </span>
+                &nbsp;|&nbsp; Source: 
+                <span id="rateSource">
+                    {% if rate_data and rate_data.source %}
+                        {{ rate_data.source }}
+                    {% else %}
+                        Unknown
+                    {% endif %}
+                </span>
+                &nbsp;|&nbsp; 
+                <span id="countdownTimer" style="color:#667eea;font-weight:bold;">Auto-refresh in 60s</span>
+            </div>
+
+        </div>
+
+        <!-- ==========================================
+             نموذج التحويل
+        =========================================== -->
+
+        <form method="POST" class="currency-form" id="converterForm">
+
+            <label for="amount">Amount in USD</label>
+
+            <div class="currency-pair">
+
+                <div class="currency-unit">
+                    🇺🇸 USD
+                </div>
+
+                <div class="currency-arrow">→</div>
+
+                <div class="currency-unit">
+                    🇪🇬 EGP
+                </div>
+
+            </div>
+
+            <input 
+                type="number" 
+                name="amount" 
+                id="amount"
+                class="currency-input"
+                step="any" 
+                min="0.01"
+                placeholder="Enter amount in USD"
+                value="{{ amount if amount else '' }}"
+                required
+                autofocus
+            >
+
+            <button type="submit" class="currency-button">
+                Convert to EGP
+            </button>
+
+        </form>
+
+        <!-- ==========================================
+             نتيجة التحويل
+        =========================================== -->
+
+        {% if result is not none %}
+
+            <div class="currency-result" id="resultDisplay">
+                <span>Converted Amount</span>
+                <strong id="resultAmount">
+                    {{ "%.2f"|format(result) }} EGP
+                </strong>
+                <small style="display:block;margin-top:8px;color:#888;font-size:13px;">
+                    {{ "%.2f"|format(amount) }} USD × 
+                    <span id="rateUsed">{{ "%.2f"|format(rate_data.sell if rate_data and rate_data.sell else 0) }}</span> 
+                    EGP/USD
+                </small>
+            </div>
+
+        {% endif %}
+
+        <!-- ==========================================
+             الأخطاء
+        =========================================== -->
+
+        {% if error %}
+
+            <div class="currency-error" id="errorDisplay">
+                ⚠️ {{ error }}
+            </div>
+
+        {% endif %}
+
+        <!-- ==========================================
+             ملاحظة
+        =========================================== -->
+
+        <div class="currency-note">
+            💡 The exchange rate is updated automatically every minute.
+            <br>
+            If the rate is not available, a default rate will be shown.
+        </div>
+
+        <button onclick="refreshRate()" class="currency-refresh" style="border:none;cursor:pointer;">
+            🔄 Refresh Rate Now
+        </button>
+
+    </div>
+
+</div>
+
+<!-- ==========================================
+     JavaScript للتحديث التلقائي
+========================================== -->
+
+<script>
+    // =============================================
+    // تحديث سعر الصرف تلقائياً كل 30 ثانية
+    // =============================================
+
+    let countdown = 30;
+    let timerInterval = null;
+    let countdownInterval = null;
+
+    function updateRateDisplay(data) {
+        // تحديث سعر الشراء
+        const buyEl = document.getElementById('rateBuy');
+        if (buyEl && data.buy) {
+            buyEl.textContent = data.buy.toFixed(2);
+        }
+        
+        // تحديث سعر البيع
+        const sellEl = document.getElementById('rateSell');
+        if (sellEl && data.sell) {
+            sellEl.textContent = data.sell.toFixed(2);
+        }
+        
+        // تحديث التاريخ
+        const dateEl = document.getElementById('rateDate');
+        if (dateEl && data.date) {
+            dateEl.textContent = data.date;
+        }
+        
+        // تحديث المصدر
+        const sourceEl = document.getElementById('rateSource');
+        if (sourceEl && data.source) {
+            sourceEl.textContent = data.source;
+        }
+        
+        // تحديث السعر المستخدم في النتيجة
+        const rateUsed = document.getElementById('rateUsed');
+        if (rateUsed && data.sell) {
+            rateUsed.textContent = data.sell.toFixed(2);
+        }
+        
+        // تحديث حالة التحديث
+        const statusEl = document.getElementById('updateStatus');
+        if (statusEl) {
+            statusEl.textContent = '✅ Updated';
+            statusEl.style.color = '#22c55e';
+            setTimeout(() => {
+                statusEl.textContent = '✅ Live';
+            }, 2000);
+        }
+    }
+
+    function refreshRate() {
+        const statusEl = document.getElementById('updateStatus');
+        if (statusEl) {
+            statusEl.textContent = '⏳ Updating...';
+            statusEl.style.color = '#f59e0b';
+        }
+        
+        fetch('/api/rate')
+            .then(response => response.json())
+            .then(data => {
+                updateRateDisplay(data);
+                // إعادة ضبط العد التنازلي
+                countdown = 30;
+                updateCountdownDisplay();
+            })
+            .catch(error => {
+                console.error('Error fetching rate:', error);
+                if (statusEl) {
+                    statusEl.textContent = '❌ Error';
+                    statusEl.style.color = '#ef4444';
+                }
+            });
+    }
+
+    function updateCountdownDisplay() {
+        const timerEl = document.getElementById('countdownTimer');
+        if (timerEl) {
+            timerEl.textContent = `Auto-refresh in ${countdown}s`;
+            if (countdown <= 5) {
+                timerEl.style.color = '#ef4444';
+            } else {
+                timerEl.style.color = '#667eea';
+            }
+        }
+    }
+
+    function startAutoRefresh() {
+        // تحديث كل 30 ثانية
+        timerInterval = setInterval(() => {
+            refreshRate();
+        }, 30000);
+        
+        // العد التنازلي
+        countdown = 30;
+        updateCountdownDisplay();
+        
+        countdownInterval = setInterval(() => {
+            countdown--;
+            updateCountdownDisplay();
+            if (countdown <= 0) {
+                countdown = 30;
+            }
+        }, 1000);
+    }
+
+    // بدء التحديث التلقائي عند تحميل الصفحة
+    document.addEventListener('DOMContentLoaded', function() {
+        startAutoRefresh();
+    });
+
+    // إيقاف التحديث عند مغادرة الصفحة
+    window.addEventListener('beforeunload', function() {
+        if (timerInterval) clearInterval(timerInterval);
+        if (countdownInterval) clearInterval(countdownInterval);
+    });
+
+    // تحديث يدوي عند الضغط على الزر
+    function refreshRate() {
+        const statusEl = document.getElementById('updateStatus');
+        if (statusEl) {
+            statusEl.textContent = '⏳ Updating...';
+            statusEl.style.color = '#f59e0b';
+        }
+        
+        fetch('/api/rate')
+            .then(response => response.json())
+            .then(data => {
+                updateRateDisplay(data);
+                countdown = 30;
+                updateCountdownDisplay();
+            })
+            .catch(error => {
+                console.error('Error fetching rate:', error);
+                if (statusEl) {
+                    statusEl.textContent = '❌ Error';
+                    statusEl.style.color = '#ef4444';
+                }
+            });
+    }
+
+    // جعل الدالة متاحة عالمياً للزر
+    window.refreshRate = refreshRate;
+</script>
+
+{% endblock %}

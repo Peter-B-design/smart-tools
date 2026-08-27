@@ -1,0 +1,439 @@
+{% extends "base.html" %}
+
+{% block title %}Stopwatch & Timer - Smart Tools{% endblock %}
+
+{% block content %}
+
+<div class="tool-page-container">
+
+    <div class="tool-navigation">
+        <a href="/" class="back-button">← Back to Tools</a>
+        <a href="/" class="home-button">🏠 Home</a>
+    </div>
+
+    <section class="card" style="max-width:650px;margin:0 auto;">
+
+        <h1>⏱️ Stopwatch & Timer</h1>
+        <p class="description">
+            Measure time with the stopwatch or set a countdown timer.
+        </p>
+
+        <!-- ==========================================
+             أزرار التبديل بين الأدوات
+        =========================================== -->
+
+        <div style="display:flex;gap:10px;margin-bottom:25px;border-bottom:2px solid #e5e7eb;padding-bottom:10px;">
+
+            <button 
+                id="tabStopwatch" 
+                class="tab-btn active"
+                onclick="switchTab('stopwatch')"
+                style="flex:1;padding:10px;border:none;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;background:#667eea;color:#fff;transition:all 0.3s;"
+            >
+                ⏱️ Stopwatch
+            </button>
+
+            <button 
+                id="tabTimer" 
+                class="tab-btn"
+                onclick="switchTab('timer')"
+                style="flex:1;padding:10px;border:none;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;background:#f0f1f4;color:#555;transition:all 0.3s;"
+            >
+                ⏲️ Timer
+            </button>
+
+        </div>
+
+        <!-- ==========================================
+             STOPWATCH
+        =========================================== -->
+
+        <div id="stopwatchSection" style="text-align:center;">
+
+            <div style="font-size:64px;font-weight:700;font-family:'Courier New',monospace;color:#222;padding:15px 0;letter-spacing:3px;" id="stopwatchDisplay">
+                00:00:00.00
+            </div>
+
+            <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+
+                <button onclick="startStopwatch()" id="swStartBtn"
+                    style="padding:12px 30px;border:none;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;background:#22c55e;color:#fff;min-width:100px;">
+                    ▶️ Start
+                </button>
+
+                <button onclick="pauseStopwatch()" id="swPauseBtn"
+                    style="padding:12px 30px;border:none;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;background:#f59e0b;color:#fff;min-width:100px;display:none;">
+                    ⏸️ Pause
+                </button>
+
+                <button onclick="resetStopwatch()"
+                    style="padding:12px 30px;border:none;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;background:#ef4444;color:#fff;min-width:100px;">
+                    🔄 Reset
+                </button>
+
+                <button onclick="addLap()" id="swLapBtn"
+                    style="padding:12px 30px;border:none;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;background:#667eea;color:#fff;min-width:100px;display:none;">
+                    ⏱️ Lap
+                </button>
+
+            </div>
+
+            <!-- Lap List -->
+            <div id="lapsContainer" style="margin-top:20px;text-align:left;max-height:180px;overflow-y:auto;border-top:1px solid #e5e7eb;padding-top:12px;display:none;">
+                <div style="display:flex;justify-content:space-between;font-size:12px;color:#888;padding:0 10px 6px;border-bottom:1px solid #f0f0f0;">
+                    <span>#</span>
+                    <span>Lap Time</span>
+                    <span>Total</span>
+                </div>
+                <div id="lapsList"></div>
+            </div>
+
+        </div>
+
+        <!-- ==========================================
+             TIMER
+        =========================================== -->
+
+        <div id="timerSection" style="text-align:center;display:none;">
+
+            <div style="font-size:64px;font-weight:700;font-family:'Courier New',monospace;color:#222;padding:15px 0;letter-spacing:3px;" id="timerDisplay">
+                00:00:00
+            </div>
+
+            <!-- إدخال الوقت -->
+            <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:15px;">
+
+                <div style="display:flex;gap:6px;align-items:center;background:#f5f7fb;padding:6px 12px;border-radius:8px;border:1px solid #e5e7eb;">
+
+                    <input type="number" id="timerMinutes" placeholder="Min" min="0" max="99" value="0"
+                        style="width:55px;padding:8px;border:1px solid #d9dce3;border-radius:6px;font-size:15px;text-align:center;outline:none;">
+
+                    <span style="font-weight:600;color:#888;">:</span>
+
+                    <input type="number" id="timerSeconds" placeholder="Sec" min="0" max="59" value="0"
+                        style="width:55px;padding:8px;border:1px solid #d9dce3;border-radius:6px;font-size:15px;text-align:center;outline:none;">
+
+                    <button onclick="setTimer()"
+                        style="padding:8px 14px;border:none;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;background:#667eea;color:#fff;">
+                        Set
+                    </button>
+
+                </div>
+
+            </div>
+
+            <!-- أزرار التحكم -->
+            <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+
+                <button onclick="startTimer()" id="tmStartBtn"
+                    style="padding:12px 30px;border:none;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;background:#22c55e;color:#fff;min-width:100px;">
+                    ▶️ Start
+                </button>
+
+                <button onclick="pauseTimer()" id="tmPauseBtn"
+                    style="padding:12px 30px;border:none;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;background:#f59e0b;color:#fff;min-width:100px;display:none;">
+                    ⏸️ Pause
+                </button>
+
+                <button onclick="resetTimer()"
+                    style="padding:12px 30px;border:none;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;background:#ef4444;color:#fff;min-width:100px;">
+                    🔄 Reset
+                </button>
+
+            </div>
+
+            <!-- شريط التقدم -->
+            <div style="margin-top:18px;width:100%;height:6px;background:#e5e7eb;border-radius:4px;overflow:hidden;">
+                <div id="timerProgress" style="height:100%;width:100%;background:#667eea;border-radius:4px;transition:width 1s linear;"></div>
+            </div>
+
+            <!-- حالة التايمر -->
+            <div id="timerStatus" style="margin-top:10px;font-size:13px;color:#888;">
+                ⏲️ Set a time and click Start
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+<!-- ==========================================
+     JAVASCRIPT
+========================================== -->
+
+<script>
+    // =============================================
+    // STOPWATCH
+    // =============================================
+
+    let swRunning = false;
+    let swPaused = false;
+    let swTime = 0;
+    let swInterval = null;
+    let swLapCount = 0;
+    let swLapStart = 0;
+
+    function formatSW(ms) {
+        const totalSec = Math.floor(ms / 1000);
+        const h = Math.floor(totalSec / 3600);
+        const m = Math.floor((totalSec % 3600) / 60);
+        const s = totalSec % 60;
+        const cs = Math.floor((ms % 1000) / 10);
+        return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}.${String(cs).padStart(2,'0')}`;
+    }
+
+    function updateSW() {
+        document.getElementById('stopwatchDisplay').textContent = formatSW(swTime);
+    }
+
+    function startStopwatch() {
+        if (swRunning && !swPaused) return;
+        swRunning = true;
+        swPaused = false;
+        document.getElementById('swStartBtn').style.display = 'none';
+        document.getElementById('swPauseBtn').style.display = 'inline-block';
+        document.getElementById('swLapBtn').style.display = 'inline-block';
+        document.getElementById('swPauseBtn').textContent = '⏸️ Pause';
+
+        const startTime = Date.now() - swTime;
+        swInterval = setInterval(() => {
+            swTime = Date.now() - startTime;
+            updateSW();
+        }, 10);
+    }
+
+    function pauseStopwatch() {
+        if (swPaused) {
+            swPaused = false;
+            const startTime = Date.now() - swTime;
+            swInterval = setInterval(() => {
+                swTime = Date.now() - startTime;
+                updateSW();
+            }, 10);
+            document.getElementById('swPauseBtn').textContent = '⏸️ Pause';
+        } else {
+            swPaused = true;
+            clearInterval(swInterval);
+            swInterval = null;
+            document.getElementById('swPauseBtn').textContent = '▶️ Resume';
+        }
+    }
+
+    function resetStopwatch() {
+        clearInterval(swInterval);
+        swInterval = null;
+        swRunning = false;
+        swPaused = false;
+        swTime = 0;
+        swLapCount = 0;
+        swLapStart = 0;
+        updateSW();
+        document.getElementById('swStartBtn').style.display = 'inline-block';
+        document.getElementById('swPauseBtn').style.display = 'none';
+        document.getElementById('swLapBtn').style.display = 'none';
+        document.getElementById('lapsList').innerHTML = '';
+        document.getElementById('lapsContainer').style.display = 'none';
+    }
+
+    function addLap() {
+        if (!swRunning || swPaused) return;
+        swLapCount++;
+        const lapTime = swTime - swLapStart;
+        swLapStart = swTime;
+        
+        const list = document.getElementById('lapsList');
+        const item = document.createElement('div');
+        item.style.cssText = 'display:flex;justify-content:space-between;padding:4px 10px;border-bottom:1px solid #f0f0f0;font-size:13px;';
+        item.innerHTML = `
+            <span style="color:#888;">Lap ${swLapCount}</span>
+            <span style="font-weight:600;">${formatSW(lapTime)}</span>
+            <span style="color:#666;">${formatSW(swTime)}</span>
+        `;
+        list.appendChild(item);
+        document.getElementById('lapsContainer').style.display = 'block';
+        document.getElementById('lapsContainer').scrollTop = document.getElementById('lapsContainer').scrollHeight;
+    }
+
+    // =============================================
+    // TIMER
+    // =============================================
+
+    let tmRunning = false;
+    let tmPaused = false;
+    let tmTotal = 0;
+    let tmRemaining = 0;
+    let tmInterval = null;
+
+    function formatTM(sec) {
+        const h = Math.floor(sec / 3600);
+        const m = Math.floor((sec % 3600) / 60);
+        const s = Math.floor(sec % 60);
+        return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    }
+
+    function updateTM() {
+        document.getElementById('timerDisplay').textContent = formatTM(tmRemaining);
+        const progress = tmTotal > 0 ? (tmRemaining / tmTotal) * 100 : 0;
+        document.getElementById('timerProgress').style.width = progress + '%';
+        
+        if (progress < 20 && progress > 0) {
+            document.getElementById('timerProgress').style.background = '#ef4444';
+        } else if (progress < 50) {
+            document.getElementById('timerProgress').style.background = '#f59e0b';
+        } else {
+            document.getElementById('timerProgress').style.background = '#667eea';
+        }
+    }
+
+    function setTimer() {
+        const m = parseInt(document.getElementById('timerMinutes').value) || 0;
+        const s = parseInt(document.getElementById('timerSeconds').value) || 0;
+        tmTotal = m * 60 + s;
+        
+        if (tmTotal <= 0) {
+            document.getElementById('timerStatus').textContent = '⚠️ Please enter a valid time.';
+            document.getElementById('timerStatus').style.color = '#ef4444';
+            return;
+        }
+        
+        tmRemaining = tmTotal;
+        updateTM();
+        document.getElementById('timerStatus').textContent = `⏲️ Timer set to ${m}m ${s}s`;
+        document.getElementById('timerStatus').style.color = '#888';
+        
+        clearInterval(tmInterval);
+        tmInterval = null;
+        tmRunning = false;
+        tmPaused = false;
+        document.getElementById('tmStartBtn').style.display = 'inline-block';
+        document.getElementById('tmPauseBtn').style.display = 'none';
+    }
+
+    function startTimer() {
+        if (tmTotal <= 0) {
+            document.getElementById('timerStatus').textContent = '⚠️ Please set a time first!';
+            document.getElementById('timerStatus').style.color = '#ef4444';
+            return;
+        }
+        if (tmRemaining <= 0) {
+            document.getElementById('timerStatus').textContent = '⏲️ Timer finished! Set a new time.';
+            return;
+        }
+        if (tmRunning && !tmPaused) return;
+
+        tmRunning = true;
+        tmPaused = false;
+        document.getElementById('tmStartBtn').style.display = 'none';
+        document.getElementById('tmPauseBtn').style.display = 'inline-block';
+        document.getElementById('tmPauseBtn').textContent = '⏸️ Pause';
+        document.getElementById('timerStatus').textContent = '⏳ Timer running...';
+        document.getElementById('timerStatus').style.color = '#22c55e';
+
+        const startTime = Date.now();
+        let currentRemaining = tmRemaining;
+
+        tmInterval = setInterval(() => {
+            const elapsed = (Date.now() - startTime) / 1000;
+            tmRemaining = Math.max(0, currentRemaining - elapsed);
+            updateTM();
+
+            if (tmRemaining <= 0) {
+                clearInterval(tmInterval);
+                tmInterval = null;
+                tmRunning = false;
+                document.getElementById('tmStartBtn').style.display = 'inline-block';
+                document.getElementById('tmPauseBtn').style.display = 'none';
+                document.getElementById('timerStatus').textContent = '🔔 Time is up! 🎉';
+                document.getElementById('timerStatus').style.color = '#ef4444';
+                document.getElementById('timerProgress').style.background = '#ef4444';
+                
+                // 🔔 تنبيه
+                alert('⏰ Time is up! 🎉');
+                if (navigator.vibrate) {
+                    navigator.vibrate([200, 100, 200]);
+                }
+            }
+        }, 100);
+    }
+
+    function pauseTimer() {
+        if (tmPaused) {
+            tmPaused = false;
+            const startTime = Date.now();
+            let currentRemaining = tmRemaining;
+            tmInterval = setInterval(() => {
+                const elapsed = (Date.now() - startTime) / 1000;
+                tmRemaining = Math.max(0, currentRemaining - elapsed);
+                updateTM();
+                if (tmRemaining <= 0) {
+                    clearInterval(tmInterval);
+                    tmInterval = null;
+                    tmRunning = false;
+                    document.getElementById('tmStartBtn').style.display = 'inline-block';
+                    document.getElementById('tmPauseBtn').style.display = 'none';
+                    document.getElementById('timerStatus').textContent = '🔔 Time is up! 🎉';
+                    document.getElementById('timerStatus').style.color = '#ef4444';
+                    alert('⏰ Time is up! 🎉');
+                }
+            }, 100);
+            document.getElementById('tmPauseBtn').textContent = '⏸️ Pause';
+            document.getElementById('timerStatus').textContent = '⏳ Timer running...';
+            document.getElementById('timerStatus').style.color = '#22c55e';
+        } else {
+            tmPaused = true;
+            clearInterval(tmInterval);
+            tmInterval = null;
+            document.getElementById('tmPauseBtn').textContent = '▶️ Resume';
+            document.getElementById('timerStatus').textContent = '⏸️ Paused';
+            document.getElementById('timerStatus').style.color = '#f59e0b';
+        }
+    }
+
+    function resetTimer() {
+        clearInterval(tmInterval);
+        tmInterval = null;
+        tmRunning = false;
+        tmPaused = false;
+        tmTotal = 0;
+        tmRemaining = 0;
+        document.getElementById('timerDisplay').textContent = '00:00:00';
+        document.getElementById('timerProgress').style.width = '100%';
+        document.getElementById('timerProgress').style.background = '#667eea';
+        document.getElementById('tmStartBtn').style.display = 'inline-block';
+        document.getElementById('tmPauseBtn').style.display = 'none';
+        document.getElementById('timerStatus').textContent = '⏲️ Set a time and click Start';
+        document.getElementById('timerStatus').style.color = '#888';
+        document.getElementById('timerMinutes').value = 0;
+        document.getElementById('timerSeconds').value = 0;
+    }
+
+    // =============================================
+    // SWITCH TABS
+    // =============================================
+
+    function switchTab(tab) {
+        const swSection = document.getElementById('stopwatchSection');
+        const tmSection = document.getElementById('timerSection');
+        const swTab = document.getElementById('tabStopwatch');
+        const tmTab = document.getElementById('tabTimer');
+
+        if (tab === 'stopwatch') {
+            swSection.style.display = 'block';
+            tmSection.style.display = 'none';
+            swTab.style.background = '#667eea';
+            swTab.style.color = '#fff';
+            tmTab.style.background = '#f0f1f4';
+            tmTab.style.color = '#555';
+        } else {
+            swSection.style.display = 'none';
+            tmSection.style.display = 'block';
+            tmTab.style.background = '#667eea';
+            tmTab.style.color = '#fff';
+            swTab.style.background = '#f0f1f4';
+            swTab.style.color = '#555';
+        }
+    }
+</script>
+
+{% endblock %}

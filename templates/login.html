@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Login - Smart Tools{% endblock %}
+
+{% block content %}
+
+<div class="tool-page-container">
+    <div class="card" style="max-width:400px;margin:0 auto;">
+
+        <h1 style="text-align:center;">🔑 Login</h1>
+        <p style="text-align:center;color:#666;margin-bottom:20px;">
+            Welcome back! Login to your account.
+        </p>
+
+        {% if error %}
+            <div style="padding:12px;background:#fee2e2;border-radius:8px;color:#991b1b;margin-bottom:15px;border:1px solid #fca5a5;">
+                ⚠️ {{ error }}
+            </div>
+        {% endif %}
+
+        <form method="POST">
+
+            <div class="input-group">
+                <label for="username">👤 Username</label>
+                <input 
+                    type="text" 
+                    id="username" 
+                    name="username" 
+                    placeholder="Enter your username"
+                    value="{{ request.form.get('username', '') }}"
+                    required
+                    autofocus
+                >
+            </div>
+
+            <div class="input-group">
+                <label for="password">🔑 Password</label>
+                <input 
+                    type="password" 
+                    id="password" 
+                    name="password" 
+                    placeholder="Enter your password"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="main-button">
+                🔑 Login
+            </button>
+
+        </form>
+
+        <div style="text-align:center;margin-top:15px;font-size:14px;color:#666;">
+            Don't have an account? 
+            <a href="/register" style="color:#667eea;font-weight:600;">Register here</a>
+        </div>
+
+        <div style="text-align:center;margin-top:10px;font-size:12px;color:#888;">
+            <a href="/" style="color:#888;">← Back to Home</a>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

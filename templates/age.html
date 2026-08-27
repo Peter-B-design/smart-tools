@@ -1,0 +1,354 @@
+{% extends "base.html" %}
+
+
+{% block title %}
+
+Age Calculator - Smart Tools
+
+{% endblock %}
+
+
+
+{% block content %}
+
+
+<div class="tool-page-container">
+
+
+    <!-- ==========================
+         Back to Home
+    =========================== -->
+
+    <a
+        href="/"
+        class="back-button"
+    >
+        ← Back to Tools
+    </a>
+
+
+
+    <!-- ==========================
+         Age Calculator
+    =========================== -->
+
+    <section class="card">
+
+
+        <h1>
+            🎂 Age Calculator
+        </h1>
+
+
+        <p class="description">
+
+            Enter your date of birth
+            to calculate your exact age.
+
+        </p>
+
+
+
+        <!-- ==========================
+             Form
+        =========================== -->
+
+        <form method="POST">
+
+
+            <label for="birth_date">
+
+                Date of Birth
+
+            </label>
+
+
+            <input
+                type="date"
+                id="birth_date"
+                name="birth_date"
+                required
+            >
+
+
+            <button
+                type="submit"
+                class="main-button"
+            >
+
+                Calculate Age
+
+            </button>
+
+
+        </form>
+
+
+
+        <!-- ==========================
+             Results
+        =========================== -->
+
+        {% if age %}
+
+
+        <div class="age-result">
+
+
+            <h2>
+                Your Exact Age
+            </h2>
+
+
+
+            <!-- Age -->
+
+            <div class="age-boxes">
+
+
+                <div class="age-box">
+
+                    <strong>
+                        {{ age.years }}
+                    </strong>
+
+                    <span>
+                        Years
+                    </span>
+
+                </div>
+
+
+
+                <div class="age-box">
+
+                    <strong>
+                        {{ age.months }}
+                    </strong>
+
+                    <span>
+                        Months
+                    </span>
+
+                </div>
+
+
+
+                <div class="age-box">
+
+                    <strong>
+                        {{ age.days }}
+                    </strong>
+
+                    <span>
+                        Days
+                    </span>
+
+                </div>
+
+
+            </div>
+
+
+
+            <!-- ==========================
+                 Detailed Information
+            =========================== -->
+
+            <div class="age-details">
+
+
+                <p>
+
+                    You were born on:
+
+                    <strong>
+                        {{ age.birth_day }}
+                    </strong>
+
+                </p>
+
+
+
+                <p>
+
+                    <strong>
+                        {{ age.total_months }}
+                    </strong>
+
+                    total months
+
+                </p>
+
+
+
+                <p>
+
+                    <strong>
+                        {{ age.total_days }}
+                    </strong>
+
+                    total days
+
+                </p>
+
+
+
+                <p>
+
+                    <strong>
+                        {{ age.total_weeks }}
+                    </strong>
+
+                    total weeks
+
+                </p>
+
+
+
+                <p>
+
+                    <strong>
+                        {{ age.total_hours }}
+                    </strong>
+
+                    total hours
+
+                </p>
+
+
+            </div>
+
+
+
+            <!-- ==========================
+                 Next Birthday
+            =========================== -->
+
+            <div class="birthday-box">
+
+
+                <h2>
+                    🎉 Next Birthday
+                </h2>
+
+
+
+                <p>
+
+                    Date:
+
+                    <strong>
+                        {{ age.next_birthday }}
+                    </strong>
+
+                </p>
+
+
+
+                <p>
+
+                    Day:
+
+                    <strong>
+                        {{ age.next_birthday_day }}
+                    </strong>
+
+                </p>
+
+
+
+                <!-- Countdown -->
+
+                <div
+                    class="countdown"
+                    data-birthday="{{ age.next_birthday }}"
+                >
+
+
+                    <div class="countdown-box">
+
+                        <strong id="countdown-days">
+                            0
+                        </strong>
+
+                        <span>
+                            Days
+                        </span>
+
+                    </div>
+
+
+
+                    <div class="countdown-box">
+
+                        <strong id="countdown-hours">
+                            0
+                        </strong>
+
+                        <span>
+                            Hours
+                        </span>
+
+                    </div>
+
+
+
+                    <div class="countdown-box">
+
+                        <strong id="countdown-minutes">
+                            0
+                        </strong>
+
+                        <span>
+                            Minutes
+                        </span>
+
+                    </div>
+
+
+
+                    <div class="countdown-box">
+
+                        <strong id="countdown-seconds">
+                            0
+                        </strong>
+
+                        <span>
+                            Seconds
+                        </span>
+
+                    </div>
+
+
+                </div>
+
+
+
+                <p>
+
+                    <strong>
+                        {{ age.days_until_birthday }}
+                    </strong>
+
+                    days remaining
+
+                </p>
+
+
+            </div>
+
+
+        </div>
+
+
+        {% endif %}
+
+
+    </section>
+
+
+</div>
+
+
+{% endblock %}

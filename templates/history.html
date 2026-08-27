@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+
+{% block title %}
+
+Calculation History - Smart Tools
+
+{% endblock %}
+
+
+{% block content %}
+
+<div class="tool-page-container">
+
+
+    <div class="tool-navigation">
+
+        <a
+            href="/"
+            class="back-button"
+        >
+            ← Back to Tools
+        </a>
+
+
+        <a
+            href="/"
+            class="home-button"
+        >
+            🏠 Home
+        </a>
+
+    </div>
+
+
+    <section class="card">
+
+
+        <div class="history-header">
+
+            <div>
+
+                <h1>
+                    📜 Calculation History
+                </h1>
+
+                <p class="description">
+                    Your recent calculations.
+                </p>
+
+            </div>
+
+
+            {% if calculations %}
+
+            <form
+                method="POST"
+                action="/history/clear"
+                onsubmit="return confirm('Are you sure you want to delete all calculations?');"
+            >
+
+                <button
+                    type="submit"
+                    class="clear-history-button"
+                >
+                    🗑️ Clear All History
+                </button>
+
+            </form>
+
+            {% endif %}
+
+        </div>
+
+
+
+        {% if calculations %}
+
+
+            <div class="history-list">
+
+
+                {% for calculation in calculations %}
+
+
+                    <div class="history-item">
+
+
+                        <div class="history-input">
+
+                            {{ calculation["input_data"] }}
+
+                        </div>
+
+
+                        <div class="history-result">
+
+                            = {{ calculation["result"] }}
+
+                        </div>
+
+
+                        <form
+                            method="POST"
+                            action="/history/delete/{{ calculation['id'] }}"
+                        >
+
+                            <button
+                                type="submit"
+                                class="delete-button"
+                                title="Delete calculation"
+                            >
+                                🗑️
+                            </button>
+
+                        </form>
+
+
+                    </div>
+
+
+                {% endfor %}
+
+
+            </div>
+
+
+        {% else %}
+
+
+            <div class="empty-history">
+
+                <h2>
+                    No calculations yet
+                </h2>
+
+
+                <p>
+                    Your calculations will appear here.
+                </p>
+
+
+                <a
+                    href="/percentage"
+                    class="main-button"
+                >
+                    Go to Percentage Calculator
+                </a>
+
+            </div>
+
+
+        {% endif %}
+
+
+    </section>
+
+
+</div>
+
+{% endblock %}

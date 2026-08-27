@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block title %}Word Counter - Smart Tools{% endblock %}
+
+{% block content %}
+
+<div class="tool-page-container">
+
+    <div class="tool-navigation">
+        <a href="/" class="back-button">← Back to Tools</a>
+        <a href="/" class="home-button">🏠 Home</a>
+    </div>
+
+    <section class="card">
+
+        <h1>📝 Word Counter</h1>
+        <p class="description">
+            Count words, characters, sentences, and more. 
+            Perfect for writers, students, and professionals.
+        </p>
+
+        <form method="POST">
+            <label for="text">Enter your text below:</label>
+            <textarea 
+                id="text" 
+                name="text" 
+                rows="12"
+                placeholder="Paste or type your text here...&#10;The tool will count every word, character, sentence, and paragraph."
+                style="width:100%;padding:14px;border:1px solid #d9dce3;border-radius:10px;font-size:15px;font-family:inherit;resize:vertical;outline:none;transition:border-color 0.2s;"
+                onfocus="this.style.borderColor='#667eea';this.style.boxShadow='0 0 0 3px rgba(102,126,234,0.08)'"
+                onblur="this.style.borderColor='#d9dce3';this.style.boxShadow='none'"
+            >{{ text }}</textarea>
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:5px;">
+                <button type="submit" class="main-button" style="flex:1;min-width:120px;">
+                    📊 Count Words
+                </button>
+                <button type="reset" class="main-button" style="flex:1;min-width:120px;background:#f0f1f4;color:#333;" 
+                        onclick="document.getElementById('text').value='';document.querySelector('.word-stats').style.display='none';">
+                    🗑️ Clear
+                </button>
+            </div>
+        </form>
+
+        <!-- ==========================================
+             النتائج
+        =========================================== -->
+
+        {% if stats %}
+
+            {% if stats.error %}
+
+                <div class="error-message" style="margin-top:25px;">
+                    ⚠️ {{ stats.error }}
+                </div>
+
+            {% else %}
+
+                <div class="word-stats" style="margin-top:30px;">
+
+                    <!-- ==============================
+                         الإحصائيات الرئيسية
+                    =============================== -->
+
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:20px;">
+
+                        <div class="stat-box" style="background:#f5f7fb;border-radius:12px;padding:18px;text-align:center;">
+                            <div style="font-size:30px;font-weight:700;color:#667eea;">{{ stats.word_count }}</div>
+                            <div style="font-size:13px;color:#666;">Words</div>
+                        </div>
+
+                        <div class="stat-box" style="background:#f5f7fb;border-radius:12px;padding:18px;text-align:center;">
+                            <div style="font-size:30px;font-weight:700;color:#667eea;">{{ stats.char_count_no_spaces }}</div>
+                            <div style="font-size:13px;color:#666;">Characters (no spaces)</div>
+                        </div>
+
+                        <div class="stat-box" style="background:#f5f7fb;border-radius:12px;padding:18px;text-align:center;">
+                            <div style="font-size:30px;font-weight:700;color:#667eea;">{{ stats.char_count_with_spaces }}</div>
+                            <div style="font-size:13px;color:#666;">Characters (with spaces)</div>
+                        </div>
+
+                        <div class="stat-box" style="background:#f5f7fb;border-radius:12px;padding:18px;text-align:center;">
+                            <div style="font-size:30px;font-weight:700;color:#667eea;">{{ stats.sentence_count }}</div>
+                            <div style="font-size:13px;color:#666;">Sentences</div>
+                        </div>
+
+                        <div class="stat-box" style="background:#f5f7fb;border-radius:12px;padding:18px;text-align:center;">
+                            <div style="font-size:30px;font-weight:700;color:#667eea;">{{ stats.paragraph_count }}</div>
+                            <div style="font-size:13px;color:#666;">Paragraphs</div>
+                        </div>
+
+                    </div>
+
+                    <!-- ==============================
+                         وقت القراءة والنطق
+                    =============================== -->
+
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:20px;">
+
+                        <div class="time-box" style="background:#e8f0fe;border-radius:12px;padding:16px;text-align:center;">
+                            <div style="font-size:14px;color:#555;">⏱️ Reading Time</div>
+                            <div style="font-size:22px;font-weight:700;color:#667eea;">{{ stats.reading_time }}</div>
+                        </div>
+
+                        <div class="time-box" style="background:#fef3e8;border-radius:12px;padding:16px;text-align:center;">
+                            <div style="font-size:14px;color:#555;">🎤 Speaking Time</div>
+                            <div style="font-size:22px;font-weight:700;color:#f59e0b;">{{ stats.speaking_time }}</div>
+                        </div>
+
+                    </div>
+
+                    <!-- ==============================
+                         الكلمات الأكثر تكراراً
+                    =============================== -->
+
+                    {% if stats.top_words %}
+
+                        <div style="background:#f8f9fb;border-radius:12px;padding:18px;">
+                            <h3 style="margin:0 0 12px;font-size:16px;">🏆 Most Frequent Words</h3>
+                            <div style="display:flex;flex-wrap:wrap;gap:10px;">
+                                {% for word, count in stats.top_words %}
+                                    <span style="background:#fff;padding:6px 14px;border-radius:20px;border:1px solid #e5e7eb;font-size:14px;">
+                                        <strong>{{ word }}</strong> ({{ count }}x)
+                                    </span>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            {% endif %}
+
+        {% endif %}
+
+        <!-- ==========================================
+             نصائح سريعة
+        =========================================== -->
+
+        <div style="margin-top:25px;padding:16px;background:#f5f7fb;border-radius:12px;border:1px solid #e5e7eb;">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;font-size:13px;color:#666;">
+
+                <div>
+                    <strong style="color:#333;">📝 Tips:</strong>
+                </div>
+
+                <div>
+                    <span style="background:#667eea;color:#fff;border-radius:50%;padding:0 8px;font-size:11px;">1</span>
+                    200 words = 1 min reading
+                </div>
+
+                <div>
+                    <span style="background:#667eea;color:#fff;border-radius:50%;padding:0 8px;font-size:11px;">2</span>
+                    150 words = 1 min speaking
+                </div>
+
+                <div>
+                    <span style="background:#667eea;color:#fff;border-radius:50%;padding:0 8px;font-size:11px;">3</span>
+                    Average sentence: 15-20 words
+                </div>
+
+            </div>
+        </div>
+
+    </section>
+
+</div>
+
+<script>
+    // =============================================
+    // تحديث تلقائي للعدد أثناء الكتابة (اختياري)
+    // =============================================
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const textarea = document.getElementById('text');
+        
+        // إذا كان هناك نص موجود مسبقاً، نعرض النتائج تلقائياً
+        if (textarea && textarea.value.trim()) {
+            // يمكن إضافة تحديث تلقائي هنا إذا أردت
+        }
+    });
+</script>
+
+{% endblock %}

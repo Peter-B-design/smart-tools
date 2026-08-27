@@ -1,0 +1,688 @@
+{% extends "base.html" %}
+
+{% block title %}Smart Tools - Home{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-container">
+
+    <!-- ==========================================
+         TOP ROW - الترحيب + الأدوات الجانبية
+    =========================================== -->
+
+    <div class="top-row">
+
+        <!-- ====== أداة اليسار: Countdown to End of Day ====== -->
+        <div class="day-widget">
+            <div class="day-widget-header">
+                <span class="day-icon">🌅</span>
+                <span class="day-title">Today's Countdown</span>
+                <span class="day-badge" id="dayName">Today</span>
+            </div>
+            <div class="day-countdown" id="dayCountdown">
+                <div class="day-countdown-item">
+                    <span class="day-countdown-number" id="dayHours">--</span>
+                    <span class="day-countdown-label">Hours</span>
+                </div>
+                <div class="day-countdown-item">
+                    <span class="day-countdown-number" id="dayMinutes">--</span>
+                    <span class="day-countdown-label">Minutes</span>
+                </div>
+                <div class="day-countdown-item">
+                    <span class="day-countdown-number" id="daySeconds">--</span>
+                    <span class="day-countdown-label">Seconds</span>
+                </div>
+            </div>
+            <div class="day-progress">
+                <div class="day-progress-bar" id="dayProgressBar"></div>
+            </div>
+            <div class="day-percentage">
+                <span class="day-percentage-text" id="dayPercentage">0%</span>
+                <span class="day-percentage-label">of day completed</span>
+            </div>
+        </div>
+
+        <!-- ====== الترحيب (الوسط) ====== -->
+        <div class="welcome-center">
+            <h1>👋 Welcome to Smart Tools</h1>
+            <p>Simple and useful tools for everyday life.</p>
+            <!-- ====== الرسالة التحفيزية (خط كبير) ====== -->
+            <div class="welcome-message" id="welcomeMessage">
+                ☕ You are capable of more than you know.
+            </div>
+        </div>
+
+        <!-- ====== أداة اليمين: Life Remaining ====== -->
+        <div class="life-widget">
+            <div class="life-widget-header">
+                <span class="life-icon">⏳</span>
+                <span class="life-title">Life Remaining</span>
+                <span class="life-badge">80 years</span>
+            </div>
+            <div class="life-input-row">
+                <input type="date" id="birthDateInput" class="life-input">
+                <button class="life-btn" onclick="startCountdown()">Start</button>
+            </div>
+            <div class="life-countdown" id="lifeCountdown">
+                <div class="life-countdown-item">
+                    <span class="life-countdown-number" id="lifeYears">--</span>
+                    <span class="life-countdown-label">Years</span>
+                </div>
+                <div class="life-countdown-item">
+                    <span class="life-countdown-number" id="lifeMonths">--</span>
+                    <span class="life-countdown-label">Months</span>
+                </div>
+                <div class="life-countdown-item">
+                    <span class="life-countdown-number" id="lifeDays">--</span>
+                    <span class="life-countdown-label">Days</span>
+                </div>
+                <div class="life-countdown-item">
+                    <span class="life-countdown-number" id="lifeHours">--</span>
+                    <span class="life-countdown-label">Hours</span>
+                </div>
+                <div class="life-countdown-item">
+                    <span class="life-countdown-number" id="lifeMinutes">--</span>
+                    <span class="life-countdown-label">Minutes</span>
+                </div>
+                <div class="life-countdown-item">
+                    <span class="life-countdown-number" id="lifeSeconds">--</span>
+                    <span class="life-countdown-label">Seconds</span>
+                </div>
+            </div>
+
+            <!-- ====== نسبة العمر المستهلكة ====== -->
+            <div class="life-percentage">
+                <div class="life-percentage-text">
+                    <span class="life-percentage-label">🧬 Life Used</span>
+                    <span class="life-percentage-value" id="lifePercentage">0%</span>
+                </div>
+                <div class="life-progress">
+                    <div class="life-progress-bar" id="lifeProgressBar"></div>
+                </div>
+                <div class="life-percentage-details">
+                    <span id="lifeUsedText">0 years</span>
+                    <span id="lifeRemainingText">80 years</span>
+                </div>
+            </div>
+
+            <div class="life-status" id="lifeStatus">Enter your birth date to start ⏳</div>
+        </div>
+
+    </div>
+
+    <!-- ==========================================
+         SEARCH
+    =========================================== -->
+
+    <section class="tools-search">
+        <div class="search-box">
+            <span class="search-icon">🔎</span>
+            <input type="text" id="toolSearch" placeholder="Search tools..." autocomplete="off">
+        </div>
+    </section>
+
+    <!-- ==========================================
+         TOOLS
+    =========================================== -->
+
+    <section class="tools-section">
+
+        <div class="section-title">
+            <h2>🛠️ All Tools</h2>
+            <span id="tools-count" class="tools-count">11 tools</span>
+        </div>
+
+        <div class="tools-grid" id="toolsGrid">
+
+            <!-- Age Calculator -->
+            <div class="tool-card-wrapper">
+                <a href="/age" class="dashboard-tool-card" data-category="date" data-name="age calculator">
+                    <div class="dashboard-tool-icon">🎂</div>
+                    <div class="dashboard-tool-content">
+                        <h3>Age Calculator</h3>
+                        <p>Calculate your exact age in years, months and days.</p>
+                    </div>
+                    <span class="dashboard-tool-arrow">→</span>
+                </a>
+            </div>
+
+            <!-- Calculator -->
+            <div class="tool-card-wrapper">
+                <a href="/calculator" class="dashboard-tool-card" data-category="math" data-name="calculator math">
+                    <div class="dashboard-tool-icon">🧮</div>
+                    <div class="dashboard-tool-content">
+                        <h3>Calculator</h3>
+                        <p>Perform basic and advanced mathematical calculations.</p>
+                    </div>
+                    <span class="dashboard-tool-arrow">→</span>
+                </a>
+            </div>
+
+            <!-- Percentage -->
+            <div class="tool-card-wrapper">
+                <a href="/percentage" class="dashboard-tool-card" data-category="percentage" data-name="percentage calculator">
+                    <div class="dashboard-tool-icon percentage-icon">%</div>
+                    <div class="dashboard-tool-content">
+                        <h3>Percentage Calculator</h3>
+                        <p>Calculate percentages, increases and decreases.</p>
+                    </div>
+                    <span class="dashboard-tool-arrow">→</span>
+                </a>
+            </div>
+
+            <!-- Discount -->
+            <div class="tool-card-wrapper">
+                <a href="/discount" class="dashboard-tool-card" data-category="percentage" data-name="discount calculator">
+                    <div class="dashboard-tool-icon">💰</div>
+                    <div class="dashboard-tool-content">
+                        <h3>Discount Calculator</h3>
+                        <p>Calculate discounts, savings and final prices.</p>
+                    </div>
+                    <span class="dashboard-tool-arrow">→</span>
+                </a>
+            </div>
+
+            <!-- BMI -->
+            <div class="tool-card-wrapper">
+                <a href="/bmi" class="dashboard-tool-card" data-category="health" data-name="bmi calculator body mass index health">
+                    <div class="dashboard-tool-icon">📊</div>
+                    <div class="dashboard-tool-content">
+                        <h3>BMI Calculator</h3>
+                        <p>Calculate your Body Mass Index and get personalized health tips.</p>
+                    </div>
+                    <span class="dashboard-tool-arrow">→</span>
+                </a>
+            </div>
+
+            <!-- Word Counter -->
+            <div class="tool-card-wrapper">
+                <a href="/word-counter" class="dashboard-tool-card" data-category="text" data-name="word counter text analyzer">
+                    <div class="dashboard-tool-icon">📝</div>
+                    <div class="dashboard-tool-content">
+                        <h3>Word Counter</h3>
+                        <p>Count words, characters, sentences, and paragraphs in any text.</p>
+                    </div>
+                    <span class="dashboard-tool-arrow">→</span>
+                </a>
+            </div>
+
+            <!-- Timer -->
+            <div class="tool-card-wrapper">
+                <a href="/timer" class="dashboard-tool-card" data-category="time" data-name="stopwatch timer countdown">
+                    <div class="dashboard-tool-icon">⏱️</div>
+                    <div class="dashboard-tool-content">
+                        <h3>Stopwatch & Timer</h3>
+                        <p>Measure time with a stopwatch or set a countdown timer.</p>
+                    </div>
+                    <span class="dashboard-tool-arrow">→</span>
+                </a>
+            </div>
+
+            <!-- Loan -->
+            <div class="tool-card-wrapper">
+                <a href="/loan" class="dashboard-tool-card" data-category="finance" data-name="loan calculator mortgage payment interest">
+                    <div class="dashboard-tool-icon">🏦</div>
+                    <div class="dashboard-tool-content">
+                        <h3>Loan Calculator</h3>
+                        <p>Calculate monthly payments, total interest, and amortization schedule.</p>
+                    </div>
+                    <span class="dashboard-tool-arrow">→</span>
+                </a>
+            </div>
+
+            <!-- Date Difference -->
+            <div class="tool-card-wrapper">
+                <a href="/date-difference" class="dashboard-tool-card" data-category="date" data-name="date difference calculator days between dates">
+                    <div class="dashboard-tool-icon">📅</div>
+                    <div class="dashboard-tool-content">
+                        <h3>Date Difference</h3>
+                        <p>Calculate the exact difference between two dates in days, months, and years.</p>
+                    </div>
+                    <span class="dashboard-tool-arrow">→</span>
+                </a>
+            </div>
+
+                      <!-- ==================================
+     GOLD PRICE TRACKER
+=================================== -->
+
+<div class="tool-card-wrapper">
+    <a href="/gold" class="dashboard-tool-card" data-category="finance" data-name="gold price tracker lbma">
+        <div class="dashboard-tool-icon">🏆</div>
+        <div class="dashboard-tool-content">
+            <h3>Gold Price Tracker</h3>
+            <p>Track live gold prices from LBMA in USD and EGP.</p>
+        </div>
+        <span class="dashboard-tool-arrow">→</span>
+    </a>
+</div>
+
+            <!-- Currency -->
+            <div class="tool-card-wrapper">
+                <a href="/currency" class="dashboard-tool-card" data-category="currency" data-name="currency converter">
+                    <div class="dashboard-tool-icon">💱</div>
+                    <div class="dashboard-tool-content">
+                        <h3>Currency Converter</h3>
+                        <p>Convert USD to EGP using the latest exchange rate.</p>
+                    </div>
+                    <span class="dashboard-tool-arrow">→</span>
+                </a>
+            </div>
+
+        </div>
+
+        <!-- No Results -->
+        <div id="noToolsMessage" class="no-tools-message" style="display: none;">
+            <div class="no-tools-icon">🔍</div>
+            <h3>No tools found</h3>
+            <p>Try searching for another tool.</p>
+        </div>
+
+    </section>
+
+</div>
+
+<!-- ==========================================
+     JAVASCRIPT
+========================================== -->
+
+<script>
+    // =============================================
+    // SEARCH
+    // =============================================
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const searchInput = document.getElementById('toolSearch');
+        const toolsGrid = document.getElementById('toolsGrid');
+        const noTools = document.getElementById('noToolsMessage');
+        const count = document.getElementById('tools-count');
+        
+        if (searchInput && toolsGrid) {
+            const cards = toolsGrid.querySelectorAll('.tool-card-wrapper');
+            
+            searchInput.addEventListener('input', function() {
+                const term = this.value.trim().toLowerCase();
+                let visible = 0;
+                
+                cards.forEach(function(wrapper) {
+                    const card = wrapper.querySelector('.dashboard-tool-card');
+                    if (!card) return;
+                    const text = (card.dataset.name || card.textContent).toLowerCase();
+                    const match = text.includes(term);
+                    wrapper.style.display = match ? '' : 'none';
+                    if (match) visible++;
+                });
+                
+                if (count) {
+                    count.textContent = visible + (visible === 1 ? ' tool' : ' tools');
+                }
+                
+                if (noTools) {
+                    noTools.style.display = visible === 0 ? 'block' : 'none';
+                }
+            });
+        }
+    });
+
+    // =============================================
+    // مكتبة الرسائل التحفيزية (100+ رسالة)
+    // =============================================
+
+    const motivationalMessages = [
+        "The early bird catches the worm. Start your day strong!",
+        "Today is a new beginning. Make it legendary!",
+        "Rise and shine! Your potential is limitless.",
+        "Morning is the best time to plan your victory.",
+        "A new day, a new chance to be amazing.",
+        "Start your day with gratitude and purpose.",
+        "The sun is up, and so should your energy be!",
+        "Every morning is a fresh start. Use it wisely.",
+        "Today is the first day of the rest of your life.",
+        "Wake up with determination, go to bed with satisfaction.",
+        "Keep going! You're doing great!",
+        "Midday momentum: Keep pushing forward!",
+        "Don't stop now. You're making progress!",
+        "Every step forward counts. Keep moving!",
+        "Your hard work is paying off. Stay focused!",
+        "The best view comes after the hardest climb.",
+        "Pressure makes diamonds. Keep going!",
+        "Success is the sum of small efforts repeated daily.",
+        "The afternoon is yours. Make it count!",
+        "You still have time to achieve something great today.",
+        "The best time to act is now.",
+        "Finish what you started with excellence.",
+        "Your future self will thank you for today's effort.",
+        "The evening is for reflection. What did you achieve today?",
+        "Finish strong! You've come this far.",
+        "The night is young. Keep pushing!",
+        "Every moment is an opportunity to improve.",
+        "You have the power to make tonight count.",
+        "Rest well. Tomorrow is a new opportunity.",
+        "The stars are shining for you. Dream big!",
+        "You did your best today. Now rest.",
+        "Tomorrow is another chance to be amazing.",
+        "Sleep peacefully. You deserve it.",
+        "You are capable of more than you know.",
+        "Your potential is unlimited.",
+        "Believe you can and you're halfway there.",
+        "The best time to start is now.",
+        "Your attitude determines your direction.",
+        "Success is not for the lazy.",
+        "You are the master of your destiny.",
+        "Keep your eyes on the stars and your feet on the ground.",
+        "Every expert was once a beginner.",
+        "Excellence is not a skill. It's an attitude.",
+        "Your only competition is who you were yesterday.",
+        "Make today so good that yesterday gets jealous.",
+        "You are braver than you believe, stronger than you seem.",
+        "It always seems impossible until it's done.",
+        "The only way out is through.",
+        "You are not a drop in the ocean. You are the entire ocean.",
+        "Be so good they can't ignore you.",
+        "Success doesn't come from what you do occasionally, it comes from what you do consistently.",
+        "The secret to getting ahead is getting started.",
+        "You miss 100% of the shots you don't take.",
+        "The only limit to our realization of tomorrow is our doubts of today.",
+        "Change your thoughts and you change your world.",
+        "It does not matter how slowly you go as long as you do not stop.",
+        "The journey of a thousand miles begins with one step.",
+        "What you get by achieving your goals is not as important as what you become.",
+        "Life is 10% what happens to you and 90% how you react to it.",
+        "The only thing standing between you and your goal is the story you keep telling yourself.",
+        "You don't have to be extreme, just consistent.",
+        "The difference between who you are and who you want to be is what you do.",
+        "The best way to predict your future is to create it.",
+        "You are your only limit.",
+        "Start where you are. Use what you have. Do what you can.",
+        "The struggle you're in today is developing the strength you need for tomorrow.",
+        "You are stronger than your excuses.",
+        "It's not whether you get knocked down, it's whether you get up.",
+        "The only person you are destined to become is the person you decide to be.",
+        "You are the artist of your own life. Don't hand the paintbrush to anyone else.",
+        "The biggest risk is not taking any risk.",
+        "Your life does not get better by chance, it gets better by change.",
+        "Believe in your dreams and they may come true. Believe in yourself and they will come true.",
+        "You are enough. You are worthy. You matter.",
+        "The sun will rise, and we will try again.",
+        "One small positive thought in the morning can change your whole day.",
+        "The comeback is always stronger than the setback.",
+        "You've survived 100% of your worst days. You can survive this one too.",
+        "What seems impossible today will become your warm-up tomorrow.",
+        "The magic you are looking for is in the work you are avoiding.",
+        "You didn't come this far to only come this far.",
+        "Your current situation is not your final destination.",
+        "Hustle in silence and let your success make the noise.",
+        "The only easy day was yesterday.",
+        "If you want something you've never had, you must be willing to do something you've never done.",
+        "Your strength is greater than any challenge.",
+        "You are building something amazing.",
+        "Keep pushing through the hard times.",
+        "Your hard work will pay off.",
+        "The best version of you is still being built.",
+        "Stay hungry, stay foolish.",
+        "Your passion is your power.",
+        "Set your soul on fire.",
+        "Be the spark that lights up the room.",
+        "Greatness is born from passion.",
+        "Every day is a new chance to be better.",
+        "You are stronger than you think.",
+        "Small steps lead to big results.",
+        "Dream big, work hard, stay focused.",
+        "Your future is created by what you do today."
+    ];
+
+    // =============================================
+    // الحصول على رسالة عشوائية
+    // =============================================
+
+    function getRandomMessage() {
+        const randomIndex = Math.floor(Math.random() * motivationalMessages.length);
+        return motivationalMessages[randomIndex];
+    }
+
+    // =============================================
+    // تحديث الرسالة التحفيزية في الترحيب
+    // =============================================
+
+    let welcomeMessageInterval = null;
+
+    function updateWelcomeMessage() {
+        const welcomeEl = document.getElementById('welcomeMessage');
+        if (!welcomeEl) return;
+        
+        const message = getRandomMessage();
+        
+        const hour = new Date().getHours();
+        let emoji = '☕';
+        if (hour < 6) emoji = '🌙';
+        else if (hour < 12) emoji = '☀️';
+        else if (hour < 17) emoji = '☀️';
+        else if (hour < 20) emoji = '🌤️';
+        else emoji = '🌙';
+        
+        welcomeEl.textContent = `${emoji} ${message}`;
+    }
+
+    function startWelcomeMessage() {
+        updateWelcomeMessage();
+        if (welcomeMessageInterval) {
+            clearInterval(welcomeMessageInterval);
+        }
+        welcomeMessageInterval = setInterval(updateWelcomeMessage, 15000);
+    }
+
+    // =============================================
+    // DAY COUNTDOWN - عداد حتى نهاية اليوم
+    // =============================================
+
+    let dayInterval = null;
+
+    function updateDayCountdown() {
+        const now = new Date();
+        const endOfDay = new Date(now);
+        endOfDay.setHours(23, 59, 59, 999);
+
+        let remaining = endOfDay - now;
+
+        if (remaining <= 0) {
+            document.getElementById('dayHours').textContent = '00';
+            document.getElementById('dayMinutes').textContent = '00';
+            document.getElementById('daySeconds').textContent = '00';
+            document.getElementById('dayProgressBar').style.width = '100%';
+            document.getElementById('dayPercentage').textContent = '100%';
+            return;
+        }
+
+        const hours = Math.floor(remaining / (1000 * 60 * 60));
+        remaining -= hours * 1000 * 60 * 60;
+        const minutes = Math.floor(remaining / (1000 * 60));
+        remaining -= minutes * 1000 * 60;
+        const seconds = Math.floor(remaining / 1000);
+
+        document.getElementById('dayHours').textContent = String(hours).padStart(2, '0');
+        document.getElementById('dayMinutes').textContent = String(minutes).padStart(2, '0');
+        document.getElementById('daySeconds').textContent = String(seconds).padStart(2, '0');
+
+        const totalDayMs = 24 * 60 * 60 * 1000;
+        const startOfDay = new Date(now);
+        startOfDay.setHours(0, 0, 0, 0);
+        const elapsed = now - startOfDay;
+        const percentage = Math.min((elapsed / totalDayMs) * 100, 100);
+        document.getElementById('dayProgressBar').style.width = percentage + '%';
+        document.getElementById('dayPercentage').textContent = percentage.toFixed(1) + '%';
+
+        const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        document.getElementById('dayName').textContent = dayNames[now.getDay()];
+    }
+
+    function startDayCountdown() {
+        updateDayCountdown();
+        if (dayInterval) {
+            clearInterval(dayInterval);
+        }
+        dayInterval = setInterval(updateDayCountdown, 1000);
+    }
+
+    // =============================================
+    // LIFE REMAINING COUNTDOWN
+    // =============================================
+
+    let countdownInterval = null;
+    let birthDate = null;
+    const MAX_AGE = 80;
+
+    function startCountdown() {
+        const input = document.getElementById('birthDateInput');
+        const status = document.getElementById('lifeStatus');
+        
+        if (!input.value) {
+            status.textContent = '⚠️ Please select your birth date!';
+            status.style.color = '#ef4444';
+            return;
+        }
+
+        birthDate = new Date(input.value);
+        const today = new Date();
+        
+        if (birthDate > today) {
+            status.textContent = '⚠️ Birth date cannot be in the future!';
+            status.style.color = '#ef4444';
+            return;
+        }
+
+        localStorage.setItem('lifeBirthDate', input.value);
+        
+        status.textContent = '✅ Countdown started! 🎉';
+        status.style.color = '#22c55e';
+        
+        if (countdownInterval) {
+            clearInterval(countdownInterval);
+        }
+        
+        updateCountdown();
+        countdownInterval = setInterval(updateCountdown, 1000);
+    }
+
+    function updateCountdown() {
+        if (!birthDate) {
+            const saved = localStorage.getItem('lifeBirthDate');
+            if (saved) {
+                birthDate = new Date(saved);
+                document.getElementById('birthDateInput').value = saved;
+            } else {
+                return;
+            }
+        }
+
+        const today = new Date();
+        const endDate = new Date(birthDate);
+        endDate.setFullYear(birthDate.getFullYear() + MAX_AGE);
+
+        let remaining = endDate - today;
+        
+        if (remaining <= 0) {
+            document.getElementById('lifeYears').textContent = '0';
+            document.getElementById('lifeMonths').textContent = '0';
+            document.getElementById('lifeDays').textContent = '0';
+            document.getElementById('lifeHours').textContent = '00';
+            document.getElementById('lifeMinutes').textContent = '00';
+            document.getElementById('lifeSeconds').textContent = '00';
+            document.getElementById('lifeProgressBar').style.width = '100%';
+            document.getElementById('lifePercentage').textContent = '100%';
+            document.getElementById('lifeUsedText').textContent = '80 years';
+            document.getElementById('lifeRemainingText').textContent = '0 years';
+            document.getElementById('lifeStatus').textContent = '🎉 You have reached 80 years!';
+            document.getElementById('lifeStatus').style.color = '#ef4444';
+            if (countdownInterval) {
+                clearInterval(countdownInterval);
+                countdownInterval = null;
+            }
+            return;
+        }
+
+        const years = Math.floor(remaining / (1000 * 60 * 60 * 24 * 365.25));
+        remaining -= years * 1000 * 60 * 60 * 24 * 365.25;
+        
+        const months = Math.floor(remaining / (1000 * 60 * 60 * 24 * 30.44));
+        remaining -= months * 1000 * 60 * 60 * 24 * 30.44;
+        
+        const days = Math.floor(remaining / (1000 * 60 * 60 * 24));
+        remaining -= days * 1000 * 60 * 60 * 24;
+        
+        const hours = Math.floor(remaining / (1000 * 60 * 60));
+        remaining -= hours * 1000 * 60 * 60;
+        
+        const minutes = Math.floor(remaining / (1000 * 60));
+        remaining -= minutes * 1000 * 60;
+        
+        const seconds = Math.floor(remaining / 1000);
+
+        document.getElementById('lifeYears').textContent = years;
+        document.getElementById('lifeMonths').textContent = months;
+        document.getElementById('lifeDays').textContent = days;
+        document.getElementById('lifeHours').textContent = String(hours).padStart(2, '0');
+        document.getElementById('lifeMinutes').textContent = String(minutes).padStart(2, '0');
+        document.getElementById('lifeSeconds').textContent = String(seconds).padStart(2, '0');
+
+        const totalLife = (endDate - birthDate);
+        const lived = (today - birthDate);
+        const percentage = Math.min((lived / totalLife) * 100, 100);
+        const usedYears = Math.floor(lived / (1000 * 60 * 60 * 24 * 365.25));
+        const remainingYears = MAX_AGE - usedYears;
+
+        document.getElementById('lifeProgressBar').style.width = percentage + '%';
+        
+        const percentageEl = document.getElementById('lifePercentage');
+        percentageEl.textContent = percentage.toFixed(1) + '%';
+        
+        if (percentage < 25) {
+            percentageEl.style.color = '#22c55e';
+        } else if (percentage < 50) {
+            percentageEl.style.color = '#f59e0b';
+        } else if (percentage < 75) {
+            percentageEl.style.color = '#f97316';
+        } else {
+            percentageEl.style.color = '#ef4444';
+        }
+
+        document.getElementById('lifeUsedText').textContent = usedYears + ' years';
+        document.getElementById('lifeRemainingText').textContent = remainingYears + ' years';
+
+        document.getElementById('lifeStatus').textContent = `⏳ ${usedYears}y used · ${years}y ${months}m ${days}d remaining`;
+        document.getElementById('lifeStatus').style.color = '#92400e';
+    }
+
+    // =============================================
+    // تشغيل العدادات عند تحميل الصفحة
+    // =============================================
+
+    document.addEventListener('DOMContentLoaded', function() {
+        startDayCountdown();
+        startWelcomeMessage();
+        
+        const saved = localStorage.getItem('lifeBirthDate');
+        if (saved) {
+            document.getElementById('birthDateInput').value = saved;
+            birthDate = new Date(saved);
+            updateCountdown();
+            countdownInterval = setInterval(updateCountdown, 1000);
+        }
+    });
+
+    // =============================================
+    // دعم مفتاح Enter لحقل تاريخ الميلاد
+    // =============================================
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const input = document.getElementById('birthDateInput');
+        if (input) {
+            input.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    startCountdown();
+                }
+            });
+        }
+    });
+</script>
+
+{% endblock %}
