@@ -1,1 +1,1812 @@
+/* =========================================================
+   RESET & GLOBAL
+   ========================================================= */
 
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f5f7fb;
+    color: #222;
+    line-height: 1.5;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+button {
+    cursor: pointer;
+    font-family: inherit;
+}
+
+input {
+    font-family: inherit;
+}
+
+/* =========================================================
+   DASHBOARD
+   ========================================================= */
+
+.dashboard-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 30px 20px 50px;
+}
+
+/* =========================================================
+   TOP ROW - الترحيب + الأدوات الجانبية
+   ========================================================= */
+
+.top-row {
+    display: grid;
+    grid-template-columns: 220px 1fr 300px;
+    gap: 20px;
+    align-items: stretch;
+    margin-bottom: 20px;
+}
+
+/* =========================================================
+   DAY WIDGET - عدادات حتى نهاية اليوم (اليسار)
+   ========================================================= */
+
+.day-widget {
+    background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+    border-radius: 14px;
+    padding: 14px 16px;
+    border: 1px solid rgba(14, 165, 233, 0.20);
+    min-width: 160px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.day-widget-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.day-icon {
+    font-size: 20px;
+}
+
+.day-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #0369a1;
+}
+
+.day-badge {
+    font-size: 10px;
+    background: rgba(14, 165, 233, 0.15);
+    padding: 2px 10px;
+    border-radius: 12px;
+    color: #0369a1;
+    font-weight: 600;
+    margin-left: auto;
+    white-space: nowrap;
+}
+
+.day-countdown {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    margin-bottom: 6px;
+}
+
+.day-countdown-item {
+    text-align: center;
+    background: rgba(255, 255, 255, 0.50);
+    border-radius: 8px;
+    padding: 4px 2px;
+}
+
+.day-countdown-number {
+    display: block;
+    font-size: 22px;
+    font-weight: 800;
+    color: #0369a1;
+    font-family: 'Courier New', monospace;
+    line-height: 1.2;
+}
+
+.day-countdown-label {
+    font-size: 8px;
+    color: #0369a1;
+    opacity: 0.7;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.day-progress {
+    width: 100%;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.50);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 4px;
+}
+
+.day-progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #0ea5e9, #0284c7);
+    border-radius: 3px;
+    transition: width 1s ease;
+    width: 0%;
+}
+
+.day-percentage {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10px;
+    color: #0369a1;
+}
+
+.day-percentage-text {
+    font-weight: 700;
+    font-size: 12px;
+}
+
+.day-percentage-label {
+    opacity: 0.7;
+}
+
+/* =========================================================
+   WELCOME CENTER - الترحيب (الوسط)
+   ========================================================= */
+
+.welcome-center {
+    background: linear-gradient(135deg, #f5f7fb 0%, #e8ecf5 100%);
+    border-radius: 14px;
+    padding: 16px 24px;
+    border: 1px solid rgba(102, 126, 234, 0.10);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+}
+
+.welcome-center h1 {
+    font-size: 26px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin: 0 0 4px;
+}
+
+.welcome-center p {
+    font-size: 14px;
+    color: #666;
+    -webkit-text-fill-color: #666;
+    margin: 0;
+}
+
+/* =========================================================
+   WELCOME MESSAGE - رسالة تحفيزية كبيرة
+   ========================================================= */
+
+.welcome-message {
+    font-size: 20px;
+    font-weight: 700;
+    color: #667eea;
+    margin-top: 10px;
+    padding: 10px 16px;
+    background: rgba(102, 126, 234, 0.08);
+    border-radius: 12px;
+    border-left: 4px solid #667eea;
+    animation: messagePulse 2s ease-in-out infinite;
+    line-height: 1.4;
+    min-height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.5s ease;
+}
+
+@keyframes messagePulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.01); }
+}
+
+/* =========================================================
+   LIFE WIDGET - حاسبة المتبقي من العمر (اليمين)
+   ========================================================= */
+
+.life-widget {
+    background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+    border-radius: 14px;
+    padding: 14px 16px;
+    border: 1px solid rgba(245, 158, 11, 0.20);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.life-widget-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.life-icon {
+    font-size: 20px;
+}
+
+.life-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #92400e;
+}
+
+.life-badge {
+    font-size: 10px;
+    background: rgba(245, 158, 11, 0.20);
+    padding: 2px 10px;
+    border-radius: 12px;
+    color: #92400e;
+    font-weight: 600;
+    margin-left: auto;
+}
+
+.life-input-row {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.life-input {
+    flex: 1;
+    padding: 6px 10px;
+    border: 1px solid #fcd34d;
+    border-radius: 8px;
+    font-size: 13px;
+    background: #fff;
+    outline: none;
+    min-width: 0;
+}
+
+.life-input:focus {
+    border-color: #f59e0b;
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15);
+}
+
+.life-btn {
+    padding: 6px 14px;
+    border: none;
+    border-radius: 8px;
+    background: #f59e0b;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.life-btn:hover {
+    background: #d97706;
+    transform: translateY(-1px);
+}
+
+.life-countdown {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 4px;
+    margin-bottom: 6px;
+}
+
+.life-countdown-item {
+    text-align: center;
+    background: rgba(255, 255, 255, 0.50);
+    border-radius: 8px;
+    padding: 4px 2px;
+}
+
+.life-countdown-number {
+    display: block;
+    font-size: 18px;
+    font-weight: 800;
+    color: #92400e;
+    font-family: 'Courier New', monospace;
+    line-height: 1.2;
+}
+
+.life-countdown-label {
+    font-size: 7px;
+    color: #92400e;
+    opacity: 0.7;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* =========================================================
+   LIFE PERCENTAGE - نسبة العمر المستهلكة
+   ========================================================= */
+
+.life-percentage {
+    background: rgba(255, 255, 255, 0.50);
+    border-radius: 10px;
+    padding: 8px 12px;
+    margin-top: 4px;
+    margin-bottom: 4px;
+}
+
+.life-percentage-text {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 3px;
+}
+
+.life-percentage-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #92400e;
+}
+
+.life-percentage-value {
+    font-size: 18px;
+    font-weight: 800;
+    color: #d97706;
+    font-family: 'Courier New', monospace;
+    transition: all 0.5s ease;
+}
+
+.life-percentage-details {
+    display: flex;
+    justify-content: space-between;
+    font-size: 9px;
+    color: #92400e;
+    opacity: 0.7;
+    margin-top: 2px;
+}
+
+.life-progress {
+    width: 100%;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.60);
+    border-radius: 3px;
+    overflow: hidden;
+    position: relative;
+}
+
+.life-progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #f59e0b, #d97706, #b45309);
+    border-radius: 3px;
+    transition: width 1s ease;
+    width: 0%;
+    position: relative;
+}
+
+.life-progress-bar::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+}
+
+.life-status {
+    font-size: 10px;
+    color: #92400e;
+    text-align: center;
+    min-height: 16px;
+    line-height: 1.3;
+    margin-top: 2px;
+}
+
+/* =========================================================
+   SEARCH - شريط بحث محسن
+   ========================================================= */
+
+.tools-search {
+    margin-bottom: 30px;
+}
+
+.search-box {
+    max-width: 550px;
+    margin: 0 auto;
+    position: relative;
+}
+
+.search-box .search-icon {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 18px;
+    opacity: 0.5;
+}
+
+#toolSearch {
+    width: 100%;
+    padding: 14px 20px 14px 48px;
+    border: 2px solid #e5e7eb;
+    border-radius: 14px;
+    font-size: 15px;
+    background: #fff;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+}
+
+#toolSearch:focus {
+    border-color: #667eea;
+    box-shadow: 0 4px 20px rgba(102, 126, 234, 0.15);
+    outline: none;
+}
+
+#toolSearch::placeholder {
+    color: #aaa;
+}
+
+/* =========================================================
+   SECTION TITLE
+   ========================================================= */
+
+.section-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.section-title h2 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #222;
+}
+
+.section-title .tools-count {
+    font-size: 13px;
+    background: #f0f2f5;
+    padding: 4px 14px;
+    border-radius: 20px;
+    color: #666;
+    font-weight: 500;
+}
+
+/* =========================================================
+   TOOLS GRID - بطاقات الأدوات
+   ========================================================= */
+
+.tools-section {
+    margin-bottom: 30px;
+}
+
+.tools-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 18px;
+}
+
+.tool-card-wrapper {
+    position: relative;
+}
+
+.dashboard-tool-card {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 22px 24px;
+    min-height: 120px;
+    border-radius: 16px;
+    border: 1px solid #edf0f5;
+    background: #ffffff;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+
+.dashboard-tool-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 40px rgba(102, 126, 234, 0.15);
+    border-color: rgba(102, 126, 234, 0.30);
+}
+
+.dashboard-tool-card::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #667eea, #764ba2);
+    border-radius: 16px 16px 0 0;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.dashboard-tool-card:hover::after {
+    opacity: 1;
+}
+
+.dashboard-tool-icon {
+    min-width: 52px;
+    width: 52px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    font-size: 26px;
+    background: rgba(102, 126, 234, 0.08);
+    transition: all 0.3s ease;
+    flex-shrink: 0;
+}
+
+.dashboard-tool-card:hover .dashboard-tool-icon {
+    background: rgba(102, 126, 234, 0.16);
+    transform: scale(1.05) rotate(-3deg);
+}
+
+.dashboard-tool-icon.percentage-icon {
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.dashboard-tool-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.dashboard-tool-content h3 {
+    font-size: 17px;
+    font-weight: 700;
+    color: #222;
+    margin: 0 0 5px;
+    transition: color 0.2s ease;
+}
+
+.dashboard-tool-card:hover .dashboard-tool-content h3 {
+    color: #667eea;
+}
+
+.dashboard-tool-content p {
+    font-size: 13px;
+    color: #888;
+    line-height: 1.5;
+    margin: 0;
+}
+
+.dashboard-tool-arrow {
+    position: absolute;
+    right: 18px;
+    bottom: 16px;
+    font-size: 20px;
+    color: #ccc;
+    transition: all 0.3s ease;
+    opacity: 0.4;
+}
+
+.dashboard-tool-card:hover .dashboard-tool-arrow {
+    transform: translateX(6px);
+    opacity: 1;
+    color: #667eea;
+}
+
+.favorite-button {
+    display: none;
+}
+
+.no-tools-message {
+    text-align: center;
+    padding: 50px 20px;
+    background: #f8f9fb;
+    border-radius: 16px;
+    border: 2px dashed #e5e7eb;
+}
+
+.no-tools-icon {
+    font-size: 42px;
+    margin-bottom: 12px;
+    opacity: 0.6;
+}
+
+.no-tools-message h3 {
+    font-size: 18px;
+    color: #555;
+    margin-bottom: 5px;
+}
+
+.no-tools-message p {
+    font-size: 14px;
+    color: #999;
+}
+
+/* =========================================================
+   TOOL PAGE
+   ========================================================= */
+
+.tool-page-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 30px 20px 50px;
+}
+
+.tool-page {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 30px 20px 50px;
+}
+
+.tool-navigation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.back-button {
+    color: #555;
+    font-weight: 500;
+    transition: color 0.2s;
+}
+
+.back-button:hover {
+    color: #111;
+}
+
+.home-button {
+    padding: 8px 14px;
+    border-radius: 8px;
+    background: #f0f1f4;
+    font-size: 14px;
+    transition: background 0.2s;
+}
+
+.home-button:hover {
+    background: #e2e4e8;
+}
+
+.card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 30px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+}
+
+.card h1 {
+    text-align: center;
+    font-size: 28px;
+    margin-bottom: 5px;
+}
+
+.description {
+    text-align: center;
+    color: #666;
+    margin-bottom: 25px;
+}
+
+/* =========================================================
+   FORMS
+   ========================================================= */
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+form label {
+    font-weight: 600;
+}
+
+form input[type="date"],
+form input[type="number"],
+form input[type="text"],
+form input[type="password"] {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #d9dce3;
+    border-radius: 9px;
+    font-size: 16px;
+    background: #fff;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+form input:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102,126,234,0.08);
+}
+
+.main-button {
+    padding: 13px;
+    border: none;
+    border-radius: 9px;
+    background: #222;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    transition: background 0.2s, transform 0.1s;
+}
+
+.main-button:hover {
+    background: #444;
+}
+
+.main-button:active {
+    transform: scale(0.98);
+}
+
+/* =========================================================
+   AGE CALCULATOR
+   ========================================================= */
+
+.age-result {
+    margin-top: 30px;
+}
+
+.age-result h2 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.age-boxes {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+}
+
+.age-box {
+    background: #f5f7fb;
+    border-radius: 12px;
+    padding: 18px;
+    text-align: center;
+}
+
+.age-box strong {
+    display: block;
+    font-size: 30px;
+}
+
+.age-box span {
+    color: #666;
+}
+
+.age-details {
+    margin-top: 20px;
+    padding: 18px;
+    background: #f8f9fb;
+    border-radius: 12px;
+}
+
+.age-details p {
+    margin: 8px 0;
+}
+
+.birthday-box {
+    margin-top: 25px;
+    padding: 25px;
+    background: #f8f9fb;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.birthday-box h2 {
+    margin-top: 0;
+}
+
+.countdown {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin: 20px 0;
+}
+
+.countdown-box {
+    background: #fff;
+    border-radius: 10px;
+    padding: 12px 5px;
+    text-align: center;
+}
+
+.countdown-box strong {
+    display: block;
+    font-size: 24px;
+}
+
+.countdown-box span {
+    font-size: 12px;
+    color: #666;
+}
+
+/* =========================================================
+   CALCULATOR
+   ========================================================= */
+
+.calculator {
+    max-width: 400px;
+    margin: 20px auto 0;
+}
+
+#display {
+    width: 100%;
+    padding: 18px 20px;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    font-size: 28px;
+    text-align: right;
+    margin-bottom: 15px;
+    background: #f8f9fb;
+    outline: none;
+    min-height: 65px;
+}
+
+#display:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102,126,234,0.08);
+}
+
+.calculator-buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+
+.calculator-buttons button {
+    padding: 16px;
+    border: none;
+    border-radius: 10px;
+    background: #f0f1f4;
+    font-size: 18px;
+    transition: background 0.15s, transform 0.1s;
+    min-height: 55px;
+}
+
+.calculator-buttons button:hover {
+    background: #e2e4e8;
+}
+
+.calculator-buttons button:active {
+    transform: scale(0.96);
+}
+
+.calculator-buttons .operator {
+    background: #ddd;
+    font-weight: bold;
+}
+
+.calculator-buttons .special {
+    background: #e5e7eb;
+}
+
+.calculator-buttons .equals {
+    background: #222;
+    color: #fff;
+}
+
+.calculator-buttons .equals:hover {
+    background: #444;
+}
+
+/* =========================================================
+   PERCENTAGE PAGE
+   ========================================================= */
+
+.percentage-page {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 25px 20px 50px;
+}
+
+.percentage-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+}
+
+.percentage-top h1 {
+    font-size: 28px;
+}
+
+.percentage-top p {
+    opacity: 0.7;
+}
+
+.percentage-links {
+    display: flex;
+    gap: 10px;
+}
+
+.small-nav-button {
+    padding: 8px 16px;
+    border-radius: 8px;
+    background: #f1f3f5;
+    font-size: 14px;
+    transition: background 0.2s;
+}
+
+.small-nav-button:hover {
+    background: #e2e5e8;
+}
+
+.percentage-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.percentage-card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.04);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.percentage-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+}
+
+.percentage-card-icon {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px;
+    background: #f1f3f5;
+    font-size: 20px;
+    font-weight: bold;
+    margin-bottom: 12px;
+}
+
+.percentage-card h2 {
+    font-size: 20px;
+    margin-bottom: 6px;
+}
+
+.card-description {
+    font-size: 14px;
+    opacity: 0.6;
+    margin-bottom: 18px;
+    min-height: 35px;
+}
+
+.percentage-card input {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1px solid #d9dde3;
+    border-radius: 9px;
+    font-size: 15px;
+    outline: none;
+    background: #fff;
+}
+
+.percentage-card input:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102,126,234,0.08);
+}
+
+.percentage-button {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 9px;
+    background: #222;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    transition: background 0.2s;
+}
+
+.percentage-button:hover {
+    background: #444;
+}
+
+.percentage-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.card-result {
+    margin-top: 18px;
+    padding: 14px 18px;
+    border-radius: 10px;
+    background: #f5f6f7;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.card-result span {
+    font-size: 14px;
+    opacity: 0.6;
+}
+
+.card-result strong {
+    font-size: 20px;
+}
+
+.percentage-card:last-child {
+    grid-column: 1 / -1;
+    max-width: 520px;
+    width: 100%;
+    justify-self: center;
+}
+
+/* =========================================================
+   DISCOUNT CALCULATOR
+   ========================================================= */
+
+.tool-header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.tool-header h1 {
+    font-size: 28px;
+    margin: 8px 0 5px;
+}
+
+.tool-header p {
+    color: #666;
+}
+
+.tool-card-container {
+    background: #fff;
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+}
+
+.calculator-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.input-group label {
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #d9dce3;
+    border-radius: 9px;
+    font-size: 16px;
+    outline: none;
+    background: #fff;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.input-group input:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102,126,234,0.08);
+}
+
+.percentage-input {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.percentage-input input {
+    padding-right: 45px;
+}
+
+.percentage-input span {
+    position: absolute;
+    right: 14px;
+    color: #777;
+    font-weight: bold;
+    pointer-events: none;
+}
+
+.calculator-form .calculator-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 5px;
+}
+
+.calculate-button,
+.clear-button {
+    padding: 13px;
+    border: none;
+    border-radius: 9px;
+    font-size: 15px;
+    font-weight: 600;
+    transition: background 0.2s, transform 0.1s;
+}
+
+.calculate-button {
+    background: #222;
+    color: #fff;
+}
+
+.calculate-button:hover {
+    background: #444;
+}
+
+.clear-button {
+    background: #f0f1f4;
+    color: #333;
+}
+
+.clear-button:hover {
+    background: #e2e4e8;
+}
+
+.calculate-button:active,
+.clear-button:active {
+    transform: scale(0.98);
+}
+
+.result-card {
+    margin-top: 25px;
+    padding: 22px;
+    border-radius: 14px;
+    background: #f8f9fb;
+    border: 1px solid #e5e7eb;
+}
+
+.result-card h2 {
+    margin-bottom: 16px;
+    font-size: 19px;
+}
+
+.result-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 12px 0;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.result-item:last-child {
+    border-bottom: none;
+}
+
+.result-item span {
+    color: #666;
+    font-size: 14px;
+}
+
+.result-item strong {
+    font-size: 20px;
+}
+
+.result-item.final-result {
+    padding-top: 16px;
+}
+
+.result-item.final-result strong {
+    font-size: 26px;
+}
+
+.error-message {
+    margin-top: 18px;
+    padding: 14px;
+    border-radius: 10px;
+    background: #fff1f1;
+    color: #a33;
+    text-align: center;
+    border: 1px solid #f2cccc;
+}
+
+/* =========================================================
+   CURRENCY CONVERTER
+   ========================================================= */
+
+.currency-page {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 30px 20px 50px;
+}
+
+.currency-page > .back-button {
+    display: inline-block;
+    margin-bottom: 15px;
+}
+
+.currency-card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 18px;
+    padding: 28px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.04);
+}
+
+.currency-header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.currency-icon {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    background: rgba(102,126,234,0.10);
+    font-size: 28px;
+}
+
+.currency-header h1 {
+    font-size: 26px;
+    margin-bottom: 5px;
+}
+
+.currency-header p {
+    color: #666;
+}
+
+.rate-source {
+    margin-bottom: 20px;
+    padding: 18px;
+    border-radius: 12px;
+    background: #f8f9fb;
+    border: 1px solid #e5e7eb;
+}
+
+.rate-source-title {
+    font-weight: bold;
+    margin-bottom: 12px;
+}
+
+.rate-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+}
+
+.rate-box {
+    background: #fff;
+    border-radius: 10px;
+    padding: 14px;
+    text-align: center;
+}
+
+.rate-box span {
+    display: block;
+    color: #666;
+    font-size: 12px;
+    margin-bottom: 4px;
+}
+
+.rate-box strong {
+    font-size: 20px;
+}
+
+.rate-box small {
+    display: block;
+    margin-top: 3px;
+    color: #777;
+    font-size: 11px;
+}
+
+.rate-date {
+    margin-top: 10px;
+    text-align: center;
+    color: #777;
+    font-size: 12px;
+}
+
+.currency-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.currency-form label {
+    font-weight: 600;
+}
+
+.currency-input {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1px solid #d9dce3;
+    border-radius: 10px;
+    font-size: 17px;
+    outline: none;
+    background: #fff;
+}
+
+.currency-input:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102,126,234,0.08);
+}
+
+.currency-pair {
+    display: grid;
+    grid-template-columns: 1fr 50px 1fr;
+    gap: 10px;
+    align-items: end;
+    margin-top: 5px;
+}
+
+.currency-unit {
+    padding: 12px;
+    background: #f1f3f5;
+    border-radius: 9px;
+    text-align: center;
+    font-weight: bold;
+}
+
+.currency-arrow {
+    text-align: center;
+    font-size: 22px;
+    padding-bottom: 6px;
+}
+
+.currency-button {
+    margin-top: 5px;
+    padding: 14px;
+    border: none;
+    border-radius: 10px;
+    background: #222;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    transition: background 0.2s, transform 0.1s;
+}
+
+.currency-button:hover {
+    background: #444;
+}
+
+.currency-button:active {
+    transform: scale(0.98);
+}
+
+.currency-result {
+    margin-top: 22px;
+    padding: 22px;
+    border-radius: 14px;
+    background: #f5f6f7;
+    text-align: center;
+}
+
+.currency-result span {
+    display: block;
+    color: #666;
+    margin-bottom: 5px;
+}
+
+.currency-result strong {
+    font-size: 30px;
+}
+
+.currency-error {
+    margin-top: 18px;
+    padding: 14px;
+    border-radius: 10px;
+    background: #fff1f1;
+    color: #a33;
+    text-align: center;
+    border: 1px solid #f2cccc;
+}
+
+.currency-note {
+    margin-top: 18px;
+    text-align: center;
+    color: #777;
+    font-size: 12px;
+}
+
+.currency-refresh {
+    display: block;
+    width: fit-content;
+    margin: 12px auto 0;
+    padding: 8px 16px;
+    border-radius: 8px;
+    background: #f0f1f4;
+    font-size: 13px;
+    transition: background 0.2s;
+}
+
+.currency-refresh:hover {
+    background: #e2e4e8;
+}
+
+/* =========================================================
+   HISTORY
+   ========================================================= */
+
+.history-list {
+    margin-top: 20px;
+}
+
+.history-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 16px 18px;
+    margin-bottom: 10px;
+    background: #f8f9fb;
+    border-radius: 12px;
+    border: 1px solid #e5e7eb;
+    flex-wrap: wrap;
+}
+
+.history-input {
+    font-weight: 500;
+}
+
+.history-result {
+    font-weight: bold;
+    font-size: 17px;
+}
+
+.empty-history {
+    text-align: center;
+    padding: 35px 20px;
+}
+
+.empty-history h2 {
+    font-size: 22px;
+}
+
+.empty-history p {
+    margin: 10px 0 20px;
+    opacity: 0.6;
+}
+
+.history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.clear-history-button {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 8px;
+    background: #f1f1f1;
+    font-size: 14px;
+    transition: background 0.2s;
+}
+
+.clear-history-button:hover {
+    background: #e2e2e2;
+}
+
+.delete-button {
+    border: none;
+    background: transparent;
+    font-size: 17px;
+    padding: 5px;
+    transition: transform 0.15s;
+}
+
+.delete-button:hover {
+    transform: scale(1.1);
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 1200px) {
+    .top-row {
+        grid-template-columns: 200px 1fr 260px;
+        gap: 15px;
+    }
+}
+
+@media (max-width: 992px) {
+    .top-row {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .day-widget {
+        min-width: unset;
+    }
+
+    .day-countdown-number {
+        font-size: 18px;
+    }
+
+    .life-countdown {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .life-countdown-number {
+        font-size: 16px;
+    }
+
+    .welcome-message {
+        font-size: 16px;
+        padding: 8px 12px;
+        min-height: 40px;
+        margin-top: 8px;
+    }
+}
+
+@media (max-width: 768px) {
+    .dashboard-container {
+        padding: 20px 15px 35px;
+    }
+
+    .welcome-center h1 {
+        font-size: 22px;
+    }
+
+    .welcome-center p {
+        font-size: 13px;
+    }
+
+    .welcome-message {
+        font-size: 15px;
+        padding: 8px 12px;
+        min-height: 38px;
+    }
+
+    .tools-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .dashboard-tool-card {
+        padding: 18px 20px;
+        min-height: 100px;
+    }
+
+    .dashboard-tool-icon {
+        min-width: 44px;
+        width: 44px;
+        height: 44px;
+        font-size: 22px;
+        border-radius: 12px;
+    }
+
+    .dashboard-tool-content h3 {
+        font-size: 15px;
+    }
+
+    .dashboard-tool-content p {
+        font-size: 12px;
+    }
+
+    #toolSearch {
+        padding: 12px 16px 12px 42px;
+        font-size: 14px;
+    }
+
+    .recent-calculations {
+        grid-template-columns: 1fr;
+    }
+
+    .age-boxes {
+        grid-template-columns: 1fr;
+    }
+
+    .countdown {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .card {
+        padding: 20px 15px;
+    }
+
+    .history-item {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+
+    .history-result {
+        margin-left: 0;
+    }
+
+    .tool-card-container {
+        padding: 20px 15px;
+    }
+
+    .currency-card {
+        padding: 20px 15px;
+    }
+
+    .rate-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .currency-pair {
+        grid-template-columns: 1fr;
+    }
+
+    .currency-arrow {
+        transform: rotate(90deg);
+        padding: 5px 0;
+    }
+
+    .calculator-buttons {
+        gap: 7px;
+    }
+
+    .calculator-buttons button {
+        padding: 14px 8px;
+        font-size: 16px;
+        min-height: 48px;
+    }
+}
+
+@media (max-width: 480px) {
+    .dashboard-welcome h1 {
+        font-size: 24px;
+    }
+
+    .section-title h2 {
+        font-size: 18px;
+    }
+
+    .dashboard-tool-card {
+        padding: 14px 16px;
+        min-height: 85px;
+        gap: 12px;
+    }
+
+    .dashboard-tool-icon {
+        min-width: 38px;
+        width: 38px;
+        height: 38px;
+        font-size: 18px;
+        border-radius: 10px;
+    }
+
+    .dashboard-tool-content h3 {
+        font-size: 14px;
+    }
+
+    .dashboard-tool-content p {
+        font-size: 11px;
+    }
+
+    .dashboard-tool-arrow {
+        font-size: 16px;
+        right: 12px;
+        bottom: 12px;
+    }
+
+    .welcome-message {
+        font-size: 13px;
+        padding: 6px 10px;
+        min-height: 32px;
+        margin-top: 6px;
+    }
+
+    .percentage-page {
+        padding: 15px 10px 30px;
+    }
+
+    .percentage-card {
+        padding: 18px;
+    }
+
+    .percentage-top {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .percentage-links {
+        width: 100%;
+    }
+
+    .small-nav-button {
+        flex: 1;
+        text-align: center;
+    }
+
+    .tool-page-container {
+        padding: 20px 12px 35px;
+    }
+
+    .tool-page {
+        padding: 20px 12px 35px;
+    }
+
+    .calculator-form .calculator-buttons {
+        grid-template-columns: 1fr;
+    }
+
+    .result-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+    }
+
+    .currency-result strong {
+        font-size: 24px;
+    }
+
+    .favorites-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .life-countdown {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 4px;
+    }
+
+    .life-countdown-number {
+        font-size: 14px;
+    }
+
+    .life-countdown-label {
+        font-size: 6px;
+    }
+
+    .life-input-row {
+        flex-direction: column;
+    }
+
+    .life-btn {
+        width: 100%;
+    }
+
+    .life-widget-header {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .life-badge {
+        margin-left: 0;
+    }
+
+    .life-percentage-value {
+        font-size: 15px;
+    }
+
+    .day-countdown-number {
+        font-size: 16px;
+    }
+
+    .day-countdown-label {
+        font-size: 7px;
+    }
+
+    .day-widget-header {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .day-badge {
+        margin-left: 0;
+    }
+}
