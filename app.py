@@ -21,7 +21,16 @@ DATABASE = "smart_tools.db"
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
+# ============================================================
+# Google Search Console Verification
+# ============================================================
 
+@app.route("/google82718af5f3496ea4.html")
+def google_verification():
+    return send_from_directory(
+        app.static_folder,
+        "google82718af5f3496ea4.html"
+    )
 # ============================================================
 # Database
 # ============================================================
