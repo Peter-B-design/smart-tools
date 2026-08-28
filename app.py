@@ -21,16 +21,36 @@ DATABASE = "smart_tools.db"
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
+
 # ============================================================
 # Google Search Console Verification
 # ============================================================
 
 @app.route("/google82718af5f3496ea4.html")
 def google_verification():
-    return send_from_directory(
-        app.static_folder,
+    """
+    Google Search Console verification file.
+    """
+
+    verification_file = os.path.join(
+        BASE_DIR,
+        "static",
         "google82718af5f3496ea4.html"
     )
+
+    if os.path.exists(verification_file):
+        return send_from_directory(
+            os.path.join(BASE_DIR, "static"),
+            "google82718af5f3496ea4.html"
+        )
+
+    return (
+        "google-site-verification: "
+        "google82718af5f3496ea4.html",
+        200
+    )
+
+
 # ============================================================
 # Database
 # ============================================================
@@ -54,25 +74,38 @@ def create_database():
     Create required database tables.
     """
 
-    connection = get_db_connection()
+    connection = None
 
-    connection.execute(
-        """
-        CREATE TABLE IF NOT EXISTS calculations (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            calculation_type TEXT NOT NULL,
-            input_data TEXT NOT NULL,
-            result TEXT NOT NULL,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    try:
+        connection = get_db_connection()
+
+        connection.execute(
+            """
+            CREATE TABLE IF NOT EXISTS calculations (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                calculation_type TEXT NOT NULL,
+                input_data TEXT NOT NULL,
+                result TEXT NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+            """
         )
-        """
-    )
 
-    connection.commit()
-    connection.close()
+        connection.commit()
+
+    except Exception as error:
+        print("DATABASE CREATION ERROR:", error)
+
+    finally:
+        if connection:
+            connection.close()
 
 
-def save_calculation(calculation_type, input_data, result):
+def save_calculation(
+    calculation_type,
+    input_data,
+    result
+):
     """
     Save a calculation to the database.
     """
@@ -80,7 +113,6 @@ def save_calculation(calculation_type, input_data, result):
     connection = None
 
     try:
-
         connection = get_db_connection()
 
         connection.execute(
@@ -103,11 +135,9 @@ def save_calculation(calculation_type, input_data, result):
         connection.commit()
 
     except Exception as error:
-
         print("DATABASE SAVE ERROR:", error)
 
     finally:
-
         if connection:
             connection.close()
 
@@ -132,7 +162,6 @@ def clean_number(value):
 
     value = str(value).strip()
 
-    # Arabic digits
     arabic_digits = "٠١٢٣٤٥٦٧٨٩"
     english_digits = "0123456789"
 
@@ -145,8 +174,10 @@ def clean_number(value):
             english
         )
 
-    # Arabic decimal / thousands separators
+    # Arabic decimal separator
     value = value.replace("٫", ".")
+
+    # Arabic thousands separator
     value = value.replace("٬", "")
 
     # English thousands separator
@@ -167,7 +198,11 @@ def clean_number(value):
         return None
 
 
-def get_float(form, field_name, default=None):
+def get_float(
+    form,
+    field_name,
+    default=None
+):
     """
     Safely get a float from request.form.
     """
@@ -218,33 +253,22 @@ def normalize_text(text):
     return text.strip()
 
 
-def format_number(value, decimals=2):
+def format_number(
+    value,
+    decimals=2
+):
     """
     Format numbers safely.
     """
 
     try:
-        return round(float(value), decimals)
+        return round(
+            float(value),
+            decimals
+        )
 
     except (ValueError, TypeError):
         return None
-
-
-# ============================================================
-# Google Search Console Verification
-# ============================================================
-
-@app.route("/google82718af5f3496ea4.html")
-def google_verification():
-
-    return send_from_directory(
-        os.path.join(
-            BASE_DIR,
-            "static",
-            "svg"
-        ),
-        "google82718af5f3496ea4.html"
-    )
 
 
 # ============================================================
@@ -275,7 +299,7 @@ http.headers.update(
 
 
 # ============================================================
-# Currency
+# CURRENCY
 # ============================================================
 
 USD_CACHE = None
@@ -286,15 +310,12 @@ USD_CACHE_SECONDS = 300
 
 def get_usd_rate_from_api():
     """
-    Get USD/EGP exchange rate.
-
-    This is used as a fallback/current external source.
+    Get USD/EGP exchange rate from Exchange Rate API.
     """
 
     url = "https://api.exchangerate-api.com/v4/latest/USD"
 
     try:
-
         response = http.get(
             url,
             timeout=10
@@ -317,13 +338,20 @@ def get_usd_rate_from_api():
 
         # Basic sanity check
         if not 30 <= egp <= 100:
-
             return None
 
         return {
-            "buy": round(egp * 0.99, 4),
-            "sell": round(egp, 4),
-            "date": date.today().strftime("%d/%m/%Y"),
+            "buy": round(
+                egp * 0.99,
+                4
+            ),
+            "sell": round(
+                egp,
+                4
+            ),
+            "date": date.today().strftime(
+                "%d/%m/%Y"
+            ),
             "source": "Exchange Rate API"
         }
 
@@ -340,8 +368,6 @@ def get_usd_rate_from_api():
 def get_usd_rate_from_cbe():
     """
     Try to read USD rates from the Central Bank of Egypt.
-
-    If the page structure changes, this function simply returns None.
     """
 
     urls = [
@@ -360,7 +386,6 @@ def get_usd_rate_from_cbe():
     for url in urls:
 
         try:
-
             response = http.get(
                 url,
                 timeout=15
@@ -412,12 +437,19 @@ def get_usd_rate_from_cbe():
                 ):
 
                     return {
-                        "buy": round(buy, 4),
-                        "sell": round(sell, 4),
+                        "buy": round(
+                            buy,
+                            4
+                        ),
+                        "sell": round(
+                            sell,
+                            4
+                        ),
                         "date": date.today().strftime(
                             "%d/%m/%Y"
                         ),
-                        "source": "Central Bank of Egypt"
+                        "source":
+                            "Central Bank of Egypt"
                     }
 
         except Exception as error:
@@ -436,7 +468,7 @@ def search_usd_egp_rate():
         "Searching for USD/EGP rate..."
     )
 
-    # Try CBE first
+    # CBE first
     rate = get_usd_rate_from_cbe()
 
     if rate:
@@ -447,7 +479,7 @@ def search_usd_egp_rate():
 
         return rate
 
-    # Then API
+    # API fallback
     rate = get_usd_rate_from_api()
 
     if rate:
@@ -487,13 +519,9 @@ def get_latest_rate():
         USD_CACHE = rate
         USD_CACHE_TIME = now
 
-    else:
+    elif USD_CACHE is not None:
 
-        # Do not overwrite successful cached data
-        # when the new request fails.
-        if USD_CACHE is not None:
-
-            return USD_CACHE
+        return USD_CACHE
 
     return rate
 
@@ -562,7 +590,9 @@ def extract_numbers_from_text(text):
 
     for item in matches:
 
-        value = clean_number(item)
+        value = clean_number(
+            item
+        )
 
         if value is not None:
             numbers.append(value)
@@ -576,9 +606,8 @@ def find_realistic_price(
     maximum
 ):
     """
-    Find realistic prices from a list of numbers.
-
-    Removes very small IDs and unrelated values.
+    Find the largest realistic price
+    within the requested range.
     """
 
     candidates = [
@@ -606,11 +635,15 @@ def parse_btc_product_table(html):
 
     results = {}
 
-    tables = soup.find_all("table")
+    tables = soup.find_all(
+        "table"
+    )
 
     for table in tables:
 
-        rows = table.find_all("tr")
+        rows = table.find_all(
+            "tr"
+        )
 
         for row in rows:
 
@@ -631,12 +664,16 @@ def parse_btc_product_table(html):
                 for cell in cells
             ]
 
-            row_text = " | ".join(values)
+            row_text = " | ".join(
+                values
+            )
 
             if not row_text:
                 continue
 
-            normalized_name = values[0].lower()
+            normalized_name = (
+                values[0].lower()
+            )
 
             numbers = extract_numbers_from_text(
                 row_text
@@ -645,10 +682,7 @@ def parse_btc_product_table(html):
             if not numbers:
                 continue
 
-            # -----------------------------------------------
             # 21K
-            # -----------------------------------------------
-
             if (
                 "21k" in normalized_name
                 and "egp" in normalized_name
@@ -659,10 +693,7 @@ def parse_btc_product_table(html):
                     "row": values
                 }
 
-            # -----------------------------------------------
             # 24K
-            # -----------------------------------------------
-
             elif (
                 "24k" in normalized_name
                 and "egp" in normalized_name
@@ -673,10 +704,7 @@ def parse_btc_product_table(html):
                     "row": values
                 }
 
-            # -----------------------------------------------
             # 18K
-            # -----------------------------------------------
-
             elif (
                 "18k" in normalized_name
                 and "egp" in normalized_name
@@ -687,10 +715,7 @@ def parse_btc_product_table(html):
                     "row": values
                 }
 
-            # -----------------------------------------------
             # Gold Pound
-            # -----------------------------------------------
-
             elif (
                 "gold pound" in normalized_name
                 or "جنيه" in normalized_name
@@ -701,10 +726,7 @@ def parse_btc_product_table(html):
                     "row": values
                 }
 
-            # -----------------------------------------------
             # Ounce
-            # -----------------------------------------------
-
             elif (
                 "oz" in normalized_name
                 or "ounce" in normalized_name
@@ -715,10 +737,7 @@ def parse_btc_product_table(html):
                     "row": values
                 }
 
-            # -----------------------------------------------
             # 2.5 gram
-            # -----------------------------------------------
-
             elif (
                 "2.5g" in normalized_name
                 or "2.5gm" in normalized_name
@@ -730,10 +749,7 @@ def parse_btc_product_table(html):
                     "row": values
                 }
 
-            # -----------------------------------------------
             # 5 gram
-            # -----------------------------------------------
-
             elif (
                 "5g" in normalized_name
                 or "5gm" in normalized_name
@@ -745,10 +761,7 @@ def parse_btc_product_table(html):
                     "row": values
                 }
 
-            # -----------------------------------------------
             # 10 gram
-            # -----------------------------------------------
-
             elif (
                 "10g" in normalized_name
                 or "10gm" in normalized_name
@@ -774,7 +787,9 @@ def extract_price_from_product_text(
     maximum=None
 ):
 
-    text = normalize_text(text)
+    text = normalize_text(
+        text
+    )
 
     for pattern in patterns:
 
@@ -852,10 +867,7 @@ def get_btc_gold_prices():
             list(parsed.keys())
         )
 
-        # ====================================================
         # 21K
-        # ====================================================
-
         price_21 = None
 
         if "21k" in parsed:
@@ -866,10 +878,7 @@ def get_btc_gold_prices():
                 15000
             )
 
-        # ====================================================
         # 24K
-        # ====================================================
-
         price_24 = None
 
         if "24k" in parsed:
@@ -880,10 +889,7 @@ def get_btc_gold_prices():
                 20000
             )
 
-        # ====================================================
         # 18K
-        # ====================================================
-
         price_18 = None
 
         if "18k" in parsed:
@@ -894,10 +900,7 @@ def get_btc_gold_prices():
                 15000
             )
 
-        # ====================================================
         # Gold Pound
-        # ====================================================
-
         gold_pound = None
 
         if "gold_pound" in parsed:
@@ -908,10 +911,7 @@ def get_btc_gold_prices():
                 100000
             )
 
-        # ====================================================
         # Ounce
-        # ====================================================
-
         ounce_price = None
 
         if "ounce" in parsed:
@@ -922,10 +922,7 @@ def get_btc_gold_prices():
                 10000
             )
 
-        # ====================================================
         # 2.5g
-        # ====================================================
-
         bar_2_5 = None
 
         if "bar_2_5" in parsed:
@@ -936,10 +933,7 @@ def get_btc_gold_prices():
                 50000
             )
 
-        # ====================================================
         # 5g
-        # ====================================================
-
         bar_5 = None
 
         if "bar_5" in parsed:
@@ -950,10 +944,7 @@ def get_btc_gold_prices():
                 100000
             )
 
-        # ====================================================
         # 10g
-        # ====================================================
-
         bar_10 = None
 
         if "bar_10" in parsed:
@@ -1032,7 +1023,11 @@ def get_btc_gold_prices():
         # Calculate 18K from 24K if necessary
         # ====================================================
 
-        if price_18 is None and price_24 is not None:
+        if (
+            price_18 is None
+            and
+            price_24 is not None
+        ):
 
             price_18 = round(
                 price_24 * 18 / 24,
@@ -1053,19 +1048,16 @@ def get_btc_gold_prices():
         print("BTC 10g:", bar_10)
 
         if price_21 is None:
-
             raise ValueError(
                 "Current BTC 21K price was not found."
             )
 
         if price_24 is None:
-
             raise ValueError(
                 "Current BTC 24K price was not found."
             )
 
         if ounce_price is None:
-
             raise ValueError(
                 "Current BTC gold ounce price was not found."
             )
@@ -1126,7 +1118,6 @@ def get_latest_gold_data():
 
     now = time.time()
 
-    # Use cache for 60 seconds
     if (
         GOLD_CACHE is not None
         and
@@ -1143,7 +1134,6 @@ def get_latest_gold_data():
             "LIVE GOLD DATA UNAVAILABLE"
         )
 
-        # Do not display old gold data
         return None
 
     usd_egp = get_latest_rate()
@@ -1278,7 +1268,6 @@ def get_latest_gold_data():
             )
     }
 
-    # Cache successful live data only
     GOLD_CACHE = data
     GOLD_CACHE_TIME = now
 
@@ -1363,10 +1352,7 @@ def age_calculator():
                 birth_date
             )
 
-            # ==================================================
             # Next birthday
-            # ==================================================
-
             try:
 
                 next_birthday = date(
@@ -1464,7 +1450,9 @@ def age_calculator():
 
         except ValueError as error_message:
 
-            error = str(error_message)
+            error = str(
+                error_message
+            )
 
         except Exception as error_message:
 
@@ -1516,10 +1504,7 @@ def percentage_calculator():
 
         try:
 
-            # ==================================================
-            # Percentage of a number
-            # ==================================================
-
+            # Percentage of number
             if calculation_type == "percentage_of":
 
                 percentage = get_float(
@@ -1550,10 +1535,7 @@ def percentage_calculator():
                     f"{percentage}% of {number}"
                 )
 
-            # ==================================================
             # What percentage
-            # ==================================================
-
             elif calculation_type == "what_percentage":
 
                 number1 = get_float(
@@ -1594,10 +1576,7 @@ def percentage_calculator():
                     f"of {number2}"
                 )
 
-            # ==================================================
             # Percentage change
-            # ==================================================
-
             elif calculation_type == "change":
 
                 old_value = get_float(
@@ -1653,10 +1632,7 @@ def percentage_calculator():
                     f"{old_value} → {new_value}"
                 )
 
-            # ==================================================
             # Add percentage
-            # ==================================================
-
             elif calculation_type == "add_percentage":
 
                 number = get_float(
@@ -1683,8 +1659,7 @@ def percentage_calculator():
                         number
                         *
                         percentage
-                        /
-                        100
+                        / 100
                     )
                 )
 
@@ -1694,10 +1669,7 @@ def percentage_calculator():
                     f"{number} + {percentage}%"
                 )
 
-            # ==================================================
             # Subtract percentage
-            # ==================================================
-
             elif calculation_type == "subtract_percentage":
 
                 number = get_float(
@@ -1724,8 +1696,7 @@ def percentage_calculator():
                         number
                         *
                         percentage
-                        /
-                        100
+                        / 100
                     )
                 )
 
@@ -1741,10 +1712,7 @@ def percentage_calculator():
                     "Invalid calculation type."
                 )
 
-            # ==================================================
             # Save result
-            # ==================================================
-
             if isinstance(
                 result,
                 (int, float)
@@ -1781,10 +1749,7 @@ def percentage_calculator():
                 "Please enter valid numbers."
             )
 
-    # ========================================================
-    # AJAX Response
-    # ========================================================
-
+    # AJAX
     if (
         request.headers.get(
             "X-Requested-With"
@@ -1838,7 +1803,10 @@ def currency_converter():
                 "amount"
             )
 
-            if amount is None or amount <= 0:
+            if (
+                amount is None
+                or amount <= 0
+            ):
 
                 raise ValueError(
                     "Please enter a valid positive amount."
@@ -2044,10 +2012,7 @@ def word_counter():
                 paragraphs
             )
 
-            # ==================================================
             # Word frequency
-            # ==================================================
-
             word_frequency = {}
 
             for word in words:
@@ -2076,10 +2041,7 @@ def word_counter():
                 reverse=True
             )[:5]
 
-            # ==================================================
             # Reading time
-            # ==================================================
-
             reading_seconds = round(
                 word_count / 200 * 60
             )
@@ -2105,10 +2067,7 @@ def word_counter():
                     f"{remaining_seconds} sec"
                 )
 
-            # ==================================================
             # Speaking time
-            # ==================================================
-
             speaking_seconds = round(
                 word_count / 150 * 60
             )
@@ -2438,10 +2397,7 @@ def loan_calculator():
                     "Loan term must be greater than zero."
                 )
 
-            # ==================================================
             # Convert term to months
-            # ==================================================
-
             if term_type == "years":
 
                 months = loan_term * 12
@@ -2450,10 +2406,7 @@ def loan_calculator():
 
                 months = loan_term
 
-            # ==================================================
             # Monthly interest rate
-            # ==================================================
-
             monthly_rate = (
                 interest_rate
                 /
@@ -2462,10 +2415,7 @@ def loan_calculator():
                 12
             )
 
-            # ==================================================
             # Monthly payment
-            # ==================================================
-
             if monthly_rate == 0:
 
                 monthly_payment = (
@@ -2503,10 +2453,7 @@ def loan_calculator():
                 loan_amount
             )
 
-            # ==================================================
             # Amortization - first 12 months
-            # ==================================================
-
             amortization = []
 
             remaining = loan_amount
@@ -2688,10 +2635,7 @@ def bmi_calculator():
                     "Weight and height must be positive."
                 )
 
-            # ==================================================
             # Imperial
-            # ==================================================
-
             if unit == "imperial":
 
                 bmi = (
@@ -2712,10 +2656,7 @@ def bmi_calculator():
                     2.54
                 )
 
-            # ==================================================
             # Metric
-            # ==================================================
-
             else:
 
                 height_m = (
@@ -2735,10 +2676,7 @@ def bmi_calculator():
                 weight_kg = weight
                 height_cm = height
 
-            # ==================================================
             # BMI Category
-            # ==================================================
-
             if bmi < 18.5:
 
                 category = "Underweight"
@@ -2957,7 +2895,9 @@ def history():
     "/history/delete/<int:calculation_id>",
     methods=["POST"]
 )
-def delete_calculation(calculation_id):
+def delete_calculation(
+    calculation_id
+):
 
     connection = None
 
@@ -3026,15 +2966,29 @@ def clear_history():
 @app.errorhandler(404)
 def page_not_found(error):
 
-    # Your current project tree does not show 404.html.
-    # Therefore we use a simple response instead of
-    # rendering a missing template.
-
     return (
         """
-        <h1>404 - Page Not Found</h1>
-        <p>The page you requested does not exist.</p>
-        <a href="/">Go Home</a>
+        <!DOCTYPE html>
+        <html lang="en">
+        <head>
+            <meta charset="UTF-8">
+            <title>404 - Page Not Found</title>
+        </head>
+
+        <body>
+
+            <h1>404 - Page Not Found</h1>
+
+            <p>
+                The page you requested does not exist.
+            </p>
+
+            <a href="/">
+                Go Home
+            </a>
+
+        </body>
+        </html>
         """,
         404
     )
@@ -3047,14 +3001,29 @@ def page_not_found(error):
 @app.errorhandler(500)
 def internal_server_error(error):
 
-    # Your current project tree does not show 500.html.
-    # Therefore we avoid rendering a missing template.
-
     return (
         """
-        <h1>500 - Internal Server Error</h1>
-        <p>Something went wrong on the server.</p>
-        <a href="/">Go Home</a>
+        <!DOCTYPE html>
+        <html lang="en">
+        <head>
+            <meta charset="UTF-8">
+            <title>500 - Internal Server Error</title>
+        </head>
+
+        <body>
+
+            <h1>500 - Internal Server Error</h1>
+
+            <p>
+                Something went wrong on the server.
+            </p>
+
+            <a href="/">
+                Go Home
+            </a>
+
+        </body>
+        </html>
         """,
         500
     )
