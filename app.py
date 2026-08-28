@@ -6,7 +6,9 @@ import requests
 from bs4 import BeautifulSoup
 import re
 import time
-
+@app.route("/google82718af5f3496ea4.html")
+def google_verification():
+    return app.send_static_file("google82718af5f3496ea4.html")
 
 # ============================================================
 # Flask App
