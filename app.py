@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect, jsonify
+from flask import Flask, render_template, request, redirect, jsonify, send_from_directory
 from datetime import date
 from dateutil.relativedelta import relativedelta
 import sqlite3
@@ -6,33 +6,45 @@ import requests
 from bs4 import BeautifulSoup
 import re
 import time
-@app.route("/google82718af5f3496ea4.html")
-def google_verification():
-    return app.send_static_file("google82718af5f3496ea4.html")
+import os
+
 
 # ============================================================
-# Flask App
+# Flask Application
 # ============================================================
 
 app = Flask(__name__)
 
 app.secret_key = "smart-tools-secret-key-change-in-production"
 
+DATABASE = "smart_tools.db"
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
 
 # ============================================================
 # Database
 # ============================================================
 
-DATABASE = "smart_tools.db"
-
-
 def get_db_connection():
-    connection = sqlite3.connect(DATABASE)
+    """
+    Create a SQLite database connection.
+    """
+
+    connection = sqlite3.connect(
+        os.path.join(BASE_DIR, DATABASE)
+    )
+
     connection.row_factory = sqlite3.Row
+
     return connection
 
 
 def create_database():
+    """
+    Create required database tables.
+    """
+
     connection = get_db_connection()
 
     connection.execute(
@@ -41,7 +53,8 @@ def create_database():
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             calculation_type TEXT NOT NULL,
             input_data TEXT NOT NULL,
-            result TEXT NOT NULL
+            result TEXT NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
         """
     )
@@ -51,27 +64,43 @@ def create_database():
 
 
 def save_calculation(calculation_type, input_data, result):
+    """
+    Save a calculation to the database.
+    """
+
+    connection = None
+
     try:
+
         connection = get_db_connection()
 
         connection.execute(
             """
             INSERT INTO calculations
-            (calculation_type, input_data, result)
+            (
+                calculation_type,
+                input_data,
+                result
+            )
             VALUES (?, ?, ?)
             """,
             (
-                calculation_type,
+                str(calculation_type),
                 str(input_data),
                 str(result)
             )
         )
 
         connection.commit()
-        connection.close()
 
-    except Exception as e:
-        print("DATABASE SAVE ERROR:", e)
+    except Exception as error:
+
+        print("DATABASE SAVE ERROR:", error)
+
+    finally:
+
+        if connection:
+            connection.close()
 
 
 # ============================================================
@@ -80,11 +109,13 @@ def save_calculation(calculation_type, input_data, result):
 
 def clean_number(value):
     """
-    Convert Arabic/English numbers into float.
-    Handles:
-    1,234.56
-    ١٬٢٣٤٫٥٦
-    1234.56
+    Convert Arabic/English formatted numbers to float.
+
+    Examples:
+        1234.56
+        1,234.56
+        ١٢٣٤٫٥٦
+        ١٬٢٣٤٫٥٦
     """
 
     if value is None:
@@ -92,6 +123,7 @@ def clean_number(value):
 
     value = str(value).strip()
 
+    # Arabic digits
     arabic_digits = "٠١٢٣٤٥٦٧٨٩"
     english_digits = "0123456789"
 
@@ -104,12 +136,15 @@ def clean_number(value):
             english
         )
 
+    # Arabic decimal / thousands separators
     value = value.replace("٫", ".")
     value = value.replace("٬", "")
+
+    # English thousands separator
     value = value.replace(",", "")
 
     match = re.search(
-        r"\d+(?:\.\d+)?",
+        r"-?\d+(?:\.\d+)?",
         value
     )
 
@@ -118,8 +153,22 @@ def clean_number(value):
 
     try:
         return float(match.group(0))
-    except Exception:
+
+    except (ValueError, TypeError):
         return None
+
+
+def get_float(form, field_name, default=None):
+    """
+    Safely get a float from request.form.
+    """
+
+    value = form.get(field_name)
+
+    if value is None or value == "":
+        return default
+
+    return clean_number(value)
 
 
 def normalize_text(text):
@@ -130,9 +179,14 @@ def normalize_text(text):
     if not text:
         return ""
 
+    text = str(text)
+
     text = text.replace("\xa0", " ")
     text = text.replace("\u200f", "")
     text = text.replace("\u200e", "")
+    text = text.replace("\u202a", "")
+    text = text.replace("\u202b", "")
+    text = text.replace("\u202c", "")
 
     arabic_digits = "٠١٢٣٤٥٦٧٨٩"
     english_digits = "0123456789"
@@ -153,6 +207,35 @@ def normalize_text(text):
     )
 
     return text.strip()
+
+
+def format_number(value, decimals=2):
+    """
+    Format numbers safely.
+    """
+
+    try:
+        return round(float(value), decimals)
+
+    except (ValueError, TypeError):
+        return None
+
+
+# ============================================================
+# Google Search Console Verification
+# ============================================================
+
+@app.route("/google82718af5f3496ea4.html")
+def google_verification():
+
+    return send_from_directory(
+        os.path.join(
+            BASE_DIR,
+            "static",
+            "svg"
+        ),
+        "google82718af5f3496ea4.html"
+    )
 
 
 # ============================================================
@@ -176,26 +259,30 @@ HTTP_HEADERS = {
 
 
 http = requests.Session()
-http.headers.update(HTTP_HEADERS)
+
+http.headers.update(
+    HTTP_HEADERS
+)
 
 
 # ============================================================
-# Currency - USD / EGP
+# Currency
 # ============================================================
 
 USD_CACHE = None
 USD_CACHE_TIME = 0
+
 USD_CACHE_SECONDS = 300
 
 
 def get_usd_rate_from_api():
     """
     Get USD/EGP exchange rate.
+
+    This is used as a fallback/current external source.
     """
 
-    url = (
-        "https://api.exchangerate-api.com/v4/latest/USD"
-    )
+    url = "https://api.exchangerate-api.com/v4/latest/USD"
 
     try:
 
@@ -208,47 +295,44 @@ def get_usd_rate_from_api():
 
         data = response.json()
 
-        egp = data.get(
-            "rates",
-            {}
-        ).get("EGP")
+        egp = (
+            data
+            .get("rates", {})
+            .get("EGP")
+        )
 
-        if egp:
+        if egp is None:
+            return None
 
-            egp = float(egp)
+        egp = float(egp)
 
-            if 30 <= egp <= 100:
+        # Basic sanity check
+        if not 30 <= egp <= 100:
 
-                return {
-                    "buy": round(
-                        egp * 0.99,
-                        4
-                    ),
-                    "sell": round(
-                        egp,
-                        4
-                    ),
-                    "date": date.today().strftime(
-                        "%d/%m/%Y"
-                    ),
-                    "source": "Exchange Rate API"
-                }
+            return None
 
-    except Exception as e:
+        return {
+            "buy": round(egp * 0.99, 4),
+            "sell": round(egp, 4),
+            "date": date.today().strftime("%d/%m/%Y"),
+            "source": "Exchange Rate API"
+        }
+
+    except Exception as error:
 
         print(
             "EXCHANGE RATE API ERROR:",
-            e
+            error
         )
 
-    return None
+        return None
 
 
 def get_usd_rate_from_cbe():
     """
-    Optional CBE source.
+    Try to read USD rates from the Central Bank of Egypt.
 
-    Failure does not stop the application.
+    If the page structure changes, this function simply returns None.
     """
 
     urls = [
@@ -300,39 +384,38 @@ def get_usd_rate_from_cbe():
                     re.IGNORECASE
                 )
 
-                if match:
+                if not match:
+                    continue
 
-                    buy = clean_number(
-                        match.group(1)
-                    )
+                buy = clean_number(
+                    match.group(1)
+                )
 
-                    sell = clean_number(
-                        match.group(2)
-                    )
+                sell = clean_number(
+                    match.group(2)
+                )
 
-                    if (
-                        buy
-                        and sell
-                        and 30 < buy < 100
-                        and 30 < sell < 100
-                    ):
+                if (
+                    buy is not None
+                    and sell is not None
+                    and 30 < buy < 100
+                    and 30 < sell < 100
+                ):
 
-                        return {
-                            "buy": buy,
-                            "sell": sell,
-                            "date": date.today().strftime(
-                                "%d/%m/%Y"
-                            ),
-                            "source": (
-                                "Central Bank of Egypt"
-                            )
-                        }
+                    return {
+                        "buy": round(buy, 4),
+                        "sell": round(sell, 4),
+                        "date": date.today().strftime(
+                            "%d/%m/%Y"
+                        ),
+                        "source": "Central Bank of Egypt"
+                    }
 
-        except Exception as e:
+        except Exception as error:
 
             print(
                 "CBE ERROR:",
-                e
+                error
             )
 
     return None
@@ -344,22 +427,24 @@ def search_usd_egp_rate():
         "Searching for USD/EGP rate..."
     )
 
-    rate = get_usd_rate_from_api()
-
-    if rate:
-
-        print(
-            "USD/EGP found from Exchange Rate API."
-        )
-
-        return rate
-
+    # Try CBE first
     rate = get_usd_rate_from_cbe()
 
     if rate:
 
         print(
             "USD/EGP found from CBE."
+        )
+
+        return rate
+
+    # Then API
+    rate = get_usd_rate_from_api()
+
+    if rate:
+
+        print(
+            "USD/EGP found from Exchange Rate API."
         )
 
         return rate
@@ -376,47 +461,44 @@ def get_latest_rate():
     global USD_CACHE
     global USD_CACHE_TIME
 
+    now = time.time()
+
     if (
-        USD_CACHE
+        USD_CACHE is not None
         and
-        (
-            time.time()
-            -
-            USD_CACHE_TIME
-        ) < USD_CACHE_SECONDS
+        now - USD_CACHE_TIME < USD_CACHE_SECONDS
     ):
 
         return USD_CACHE
 
-    USD_CACHE = search_usd_egp_rate()
+    rate = search_usd_egp_rate()
 
-    USD_CACHE_TIME = time.time()
+    if rate is not None:
 
-    return USD_CACHE
+        USD_CACHE = rate
+        USD_CACHE_TIME = now
+
+    else:
+
+        # Do not overwrite successful cached data
+        # when the new request fails.
+        if USD_CACHE is not None:
+
+            return USD_CACHE
+
+    return rate
 
 
 # ============================================================
-# GOLD PRICE TRACKER
+# GOLD
 # ============================================================
 
 TROY_OUNCE_GRAMS = 31.1034768
 
 GOLD_CACHE = None
 GOLD_CACHE_TIME = 0
+
 GOLD_CACHE_SECONDS = 60
-
-
-# IMPORTANT:
-#
-# We DO NOT use:
-#
-# wordpress.btcegyptgold.com
-#
-# because the SSL certificate returned by that host
-# does not match the hostname.
-#
-# Instead we use BTC's products data source.
-# ============================================================
 
 BTC_PRODUCTS_URL = (
     "https://products.btcegyptgold.com/"
@@ -441,19 +523,18 @@ def get_btc_products_page():
 
         return response.text
 
-    except Exception as e:
+    except Exception as error:
 
         print(
-            "\nBTC PRODUCTS ERROR:"
+            "BTC PRODUCTS ERROR:",
+            error
         )
-
-        print(e)
 
         return None
 
 
 # ============================================================
-# BTC Table Parser
+# Gold Number Extraction
 # ============================================================
 
 def extract_numbers_from_text(text):
@@ -475,50 +556,39 @@ def extract_numbers_from_text(text):
         value = clean_number(item)
 
         if value is not None:
-
             numbers.append(value)
 
     return numbers
 
 
-def find_btc_product_row(rows, keywords):
-
+def find_realistic_price(
+    numbers,
+    minimum,
+    maximum
+):
     """
-    Find a row containing one or more keywords.
+    Find realistic prices from a list of numbers.
+
+    Removes very small IDs and unrelated values.
     """
 
-    for row in rows:
+    candidates = [
+        number
+        for number in numbers
+        if minimum <= number <= maximum
+    ]
 
-        normalized = normalize_text(
-            row
-        ).lower()
+    if not candidates:
+        return None
 
-        if all(
-            keyword.lower() in normalized
-            for keyword in keywords
-        ):
+    return max(candidates)
 
-            return row
 
-    return None
-
+# ============================================================
+# BTC Table Parser
+# ============================================================
 
 def parse_btc_product_table(html):
-
-    """
-    Parse BTC products.btcegyptgold.com.
-
-    Expected fields include:
-
-        Name
-        ID
-        AskWithSpread
-        BidWithSpread
-        Bid
-        Ask
-        High
-        Low
-    """
 
     soup = BeautifulSoup(
         html,
@@ -527,35 +597,15 @@ def parse_btc_product_table(html):
 
     results = {}
 
-    # --------------------------------------------------------
-    # First try actual HTML tables
-    # --------------------------------------------------------
-
     tables = soup.find_all("table")
 
     for table in tables:
 
-        headers = []
+        rows = table.find_all("tr")
 
-        header_row = table.find("tr")
+        for row in rows:
 
-        if header_row:
-
-            headers = [
-                normalize_text(
-                    cell.get_text(
-                        " ",
-                        strip=True
-                    )
-                )
-                for cell in header_row.find_all(
-                    ["th", "td"]
-                )
-            ]
-
-        for tr in table.find_all("tr"):
-
-            cells = tr.find_all(
+            cells = row.find_all(
                 ["td", "th"]
             )
 
@@ -577,24 +627,22 @@ def parse_btc_product_table(html):
             if not row_text:
                 continue
 
+            normalized_name = values[0].lower()
+
             numbers = extract_numbers_from_text(
                 row_text
             )
 
-            # Need enough information to identify a product.
             if not numbers:
                 continue
 
-            name = values[0].lower()
-
-            # ------------------------------------------------
-            # Gold 21K
-            # ------------------------------------------------
+            # -----------------------------------------------
+            # 21K
+            # -----------------------------------------------
 
             if (
-                "21k" in name
-                and
-                "egp" in name
+                "21k" in normalized_name
+                and "egp" in normalized_name
             ):
 
                 results["21k"] = {
@@ -602,14 +650,13 @@ def parse_btc_product_table(html):
                     "row": values
                 }
 
-            # ------------------------------------------------
-            # Gold 24K
-            # ------------------------------------------------
+            # -----------------------------------------------
+            # 24K
+            # -----------------------------------------------
 
             elif (
-                "24k" in name
-                and
-                "egp" in name
+                "24k" in normalized_name
+                and "egp" in normalized_name
             ):
 
                 results["24k"] = {
@@ -617,14 +664,13 @@ def parse_btc_product_table(html):
                     "row": values
                 }
 
-            # ------------------------------------------------
+            # -----------------------------------------------
             # 18K
-            # ------------------------------------------------
+            # -----------------------------------------------
 
             elif (
-                "18k" in name
-                and
-                "egp" in name
+                "18k" in normalized_name
+                and "egp" in normalized_name
             ):
 
                 results["18k"] = {
@@ -632,14 +678,13 @@ def parse_btc_product_table(html):
                     "row": values
                 }
 
-            # ------------------------------------------------
+            # -----------------------------------------------
             # Gold Pound
-            # ------------------------------------------------
+            # -----------------------------------------------
 
             elif (
-                "gold pound" in name
-                or
-                "gold pound btc" in name
+                "gold pound" in normalized_name
+                or "جنيه" in normalized_name
             ):
 
                 results["gold_pound"] = {
@@ -647,14 +692,13 @@ def parse_btc_product_table(html):
                     "row": values
                 }
 
-            # ------------------------------------------------
+            # -----------------------------------------------
             # Ounce
-            # ------------------------------------------------
+            # -----------------------------------------------
 
             elif (
-                "oz" in name
-                or
-                "ounce" in name
+                "oz" in normalized_name
+                or "ounce" in normalized_name
             ):
 
                 results["ounce"] = {
@@ -662,16 +706,29 @@ def parse_btc_product_table(html):
                     "row": values
                 }
 
-            # ------------------------------------------------
-            # 5 gram
-            # ------------------------------------------------
+            # -----------------------------------------------
+            # 2.5 gram
+            # -----------------------------------------------
 
             elif (
-                "5g" in name
-                or
-                "5gm" in name
-                or
-                "5 gram" in name
+                "2.5g" in normalized_name
+                or "2.5gm" in normalized_name
+                or "2.5 gram" in normalized_name
+            ):
+
+                results["bar_2_5"] = {
+                    "numbers": numbers,
+                    "row": values
+                }
+
+            # -----------------------------------------------
+            # 5 gram
+            # -----------------------------------------------
+
+            elif (
+                "5g" in normalized_name
+                or "5gm" in normalized_name
+                or "5 gram" in normalized_name
             ):
 
                 results["bar_5"] = {
@@ -679,36 +736,17 @@ def parse_btc_product_table(html):
                     "row": values
                 }
 
-            # ------------------------------------------------
+            # -----------------------------------------------
             # 10 gram
-            # ------------------------------------------------
+            # -----------------------------------------------
 
             elif (
-                "10g" in name
-                or
-                "10gm" in name
-                or
-                "10 gram" in name
+                "10g" in normalized_name
+                or "10gm" in normalized_name
+                or "10 gram" in normalized_name
             ):
 
                 results["bar_10"] = {
-                    "numbers": numbers,
-                    "row": values
-                }
-
-            # ------------------------------------------------
-            # 2.5 gram
-            # ------------------------------------------------
-
-            elif (
-                "2.5g" in name
-                or
-                "2.5gm" in name
-                or
-                "2.5 gram" in name
-            ):
-
-                results["bar_2_5"] = {
                     "numbers": numbers,
                     "row": values
                 }
@@ -717,7 +755,7 @@ def parse_btc_product_table(html):
 
 
 # ============================================================
-# Generic Product Text Parser
+# Text Price Parser
 # ============================================================
 
 def extract_price_from_product_text(
@@ -740,9 +778,7 @@ def extract_price_from_product_text(
         if not match:
             continue
 
-        groups = match.groups()
-
-        for group in groups:
+        for group in match.groups():
 
             value = clean_number(
                 group
@@ -751,13 +787,17 @@ def extract_price_from_product_text(
             if value is None:
                 continue
 
-            if minimum is not None:
-                if value < minimum:
-                    continue
+            if (
+                minimum is not None
+                and value < minimum
+            ):
+                continue
 
-            if maximum is not None:
-                if value > maximum:
-                    continue
+            if (
+                maximum is not None
+                and value > maximum
+            ):
+                continue
 
             return value
 
@@ -765,7 +805,7 @@ def extract_price_from_product_text(
 
 
 # ============================================================
-# Parse BTC Products Source
+# Get BTC Gold Prices
 # ============================================================
 
 def get_btc_gold_prices():
@@ -794,36 +834,6 @@ def get_btc_gold_prices():
             )
         )
 
-        print(
-            "\n============================================="
-        )
-
-        print(
-            "BTC GOLD SOURCE"
-        )
-
-        print(
-            "Source:",
-            BTC_PRODUCTS_URL
-        )
-
-        print(
-            "Page loaded."
-        )
-
-        print(
-            "Text length:",
-            len(text)
-        )
-
-        print(
-            "=============================================\n"
-        )
-
-        # ----------------------------------------------------
-        # Try table parser
-        # ----------------------------------------------------
-
         parsed = parse_btc_product_table(
             html
         )
@@ -833,138 +843,123 @@ def get_btc_gold_prices():
             list(parsed.keys())
         )
 
-        # ----------------------------------------------------
+        # ====================================================
         # 21K
-        # ----------------------------------------------------
+        # ====================================================
 
         price_21 = None
 
         if "21k" in parsed:
 
-            numbers = parsed["21k"]["numbers"]
+            price_21 = find_realistic_price(
+                parsed["21k"]["numbers"],
+                3000,
+                15000
+            )
 
-            # Product rows normally contain:
-            # ID + AskWithSpread + BidWithSpread
-            # etc.
-            #
-            # We choose a realistic gold price.
-
-            candidates = [
-                n
-                for n in numbers
-                if 3000 <= n <= 15000
-            ]
-
-            if candidates:
-
-                # Prefer the larger of the main
-                # buy/sell prices.
-                price_21 = max(
-                    candidates
-                )
-
-        # ----------------------------------------------------
+        # ====================================================
         # 24K
-        # ----------------------------------------------------
+        # ====================================================
 
         price_24 = None
 
         if "24k" in parsed:
 
-            numbers = parsed["24k"]["numbers"]
+            price_24 = find_realistic_price(
+                parsed["24k"]["numbers"],
+                4000,
+                20000
+            )
 
-            candidates = [
-                n
-                for n in numbers
-                if 4000 <= n <= 20000
-            ]
-
-            if candidates:
-
-                price_24 = max(
-                    candidates
-                )
-
-        # ----------------------------------------------------
+        # ====================================================
         # 18K
-        # ----------------------------------------------------
+        # ====================================================
 
         price_18 = None
 
         if "18k" in parsed:
 
-            numbers = parsed["18k"]["numbers"]
+            price_18 = find_realistic_price(
+                parsed["18k"]["numbers"],
+                2000,
+                15000
+            )
 
-            candidates = [
-                n
-                for n in numbers
-                if 2000 <= n <= 15000
-            ]
-
-            if candidates:
-
-                price_18 = max(
-                    candidates
-                )
-
-        # ----------------------------------------------------
+        # ====================================================
         # Gold Pound
-        # ----------------------------------------------------
+        # ====================================================
 
         gold_pound = None
 
         if "gold_pound" in parsed:
 
-            numbers = parsed[
-                "gold_pound"
-            ]["numbers"]
+            gold_pound = find_realistic_price(
+                parsed["gold_pound"]["numbers"],
+                20000,
+                100000
+            )
 
-            candidates = [
-                n
-                for n in numbers
-                if 20000 <= n <= 100000
-            ]
-
-            if candidates:
-
-                gold_pound = max(
-                    candidates
-                )
-
-        # ----------------------------------------------------
+        # ====================================================
         # Ounce
-        # ----------------------------------------------------
+        # ====================================================
 
         ounce_price = None
 
         if "ounce" in parsed:
 
-            numbers = parsed[
-                "ounce"
-            ]["numbers"]
+            ounce_price = find_realistic_price(
+                parsed["ounce"]["numbers"],
+                3000,
+                10000
+            )
 
-            candidates = [
-                n
-                for n in numbers
-                if 3000 <= n <= 10000
-            ]
+        # ====================================================
+        # 2.5g
+        # ====================================================
 
-            if candidates:
+        bar_2_5 = None
 
-                ounce_price = max(
-                    candidates
-                )
+        if "bar_2_5" in parsed:
 
-        # ----------------------------------------------------
-        # Fallback text extraction
-        #
-        # This is NOT a fallback to another source.
-        #
-        # It is simply another parser for the SAME
-        # BTC products page.
-        # ----------------------------------------------------
+            bar_2_5 = find_realistic_price(
+                parsed["bar_2_5"]["numbers"],
+                5000,
+                50000
+            )
 
-        if not price_21:
+        # ====================================================
+        # 5g
+        # ====================================================
+
+        bar_5 = None
+
+        if "bar_5" in parsed:
+
+            bar_5 = find_realistic_price(
+                parsed["bar_5"]["numbers"],
+                10000,
+                100000
+            )
+
+        # ====================================================
+        # 10g
+        # ====================================================
+
+        bar_10 = None
+
+        if "bar_10" in parsed:
+
+            bar_10 = find_realistic_price(
+                parsed["bar_10"]["numbers"],
+                20000,
+                150000
+            )
+
+        # ====================================================
+        # Text fallback
+        # ====================================================
+
+        if price_21 is None:
 
             price_21 = extract_price_from_product_text(
                 text,
@@ -976,7 +971,7 @@ def get_btc_gold_prices():
                 15000
             )
 
-        if not price_24:
+        if price_24 is None:
 
             price_24 = extract_price_from_product_text(
                 text,
@@ -988,7 +983,7 @@ def get_btc_gold_prices():
                 20000
             )
 
-        if not price_18:
+        if price_18 is None:
 
             price_18 = extract_price_from_product_text(
                 text,
@@ -1000,7 +995,7 @@ def get_btc_gold_prices():
                 15000
             )
 
-        if not gold_pound:
+        if gold_pound is None:
 
             gold_pound = extract_price_from_product_text(
                 text,
@@ -1012,7 +1007,7 @@ def get_btc_gold_prices():
                 100000
             )
 
-        if not ounce_price:
+        if ounce_price is None:
 
             ounce_price = extract_price_from_product_text(
                 text,
@@ -1024,199 +1019,89 @@ def get_btc_gold_prices():
                 10000
             )
 
-        # ----------------------------------------------------
-        # 5 gram
-        # ----------------------------------------------------
+        # ====================================================
+        # Calculate 18K from 24K if necessary
+        # ====================================================
 
-        bar_5 = None
-
-        if "bar_5" in parsed:
-
-            numbers = parsed[
-                "bar_5"
-            ]["numbers"]
-
-            candidates = [
-                n
-                for n in numbers
-                if 10000 <= n <= 100000
-            ]
-
-            if candidates:
-
-                bar_5 = max(
-                    candidates
-                )
-
-        # ----------------------------------------------------
-        # 10 gram
-        # ----------------------------------------------------
-
-        bar_10 = None
-
-        if "bar_10" in parsed:
-
-            numbers = parsed[
-                "bar_10"
-            ]["numbers"]
-
-            candidates = [
-                n
-                for n in numbers
-                if 20000 <= n <= 150000
-            ]
-
-            if candidates:
-
-                bar_10 = max(
-                    candidates
-                )
-
-        # ----------------------------------------------------
-        # 2.5 gram
-        # ----------------------------------------------------
-
-        bar_2_5 = None
-
-        if "bar_2_5" in parsed:
-
-            numbers = parsed[
-                "bar_2_5"
-            ]["numbers"]
-
-            candidates = [
-                n
-                for n in numbers
-                if 5000 <= n <= 50000
-            ]
-
-            if candidates:
-
-                bar_2_5 = max(
-                    candidates
-                )
-
-        # ----------------------------------------------------
-        # If 18K is missing but 24K exists,
-        # calculate current 18K purity price.
-        #
-        # This is NOT an old or estimated price.
-        # It is mathematically derived from the CURRENT
-        # BTC 24K price.
-        # ----------------------------------------------------
-
-        if not price_18 and price_24:
+        if price_18 is None and price_24 is not None:
 
             price_18 = round(
                 price_24 * 18 / 24,
                 2
             )
 
-        # ----------------------------------------------------
+        # ====================================================
         # Validation
-        # ----------------------------------------------------
+        # ====================================================
 
-        print(
-            "BTC 21K:",
-            price_21
-        )
+        print("BTC 21K:", price_21)
+        print("BTC 24K:", price_24)
+        print("BTC 18K:", price_18)
+        print("BTC Gold Pound:", gold_pound)
+        print("BTC Ounce:", ounce_price)
+        print("BTC 2.5g:", bar_2_5)
+        print("BTC 5g:", bar_5)
+        print("BTC 10g:", bar_10)
 
-        print(
-            "BTC 24K:",
-            price_24
-        )
-
-        print(
-            "BTC 18K:",
-            price_18
-        )
-
-        print(
-            "BTC Gold Pound:",
-            gold_pound
-        )
-
-        print(
-            "BTC Ounce:",
-            ounce_price
-        )
-
-        print(
-            "BTC 5g:",
-            bar_5
-        )
-
-        print(
-            "BTC 10g:",
-            bar_10
-        )
-
-        print(
-            "BTC 2.5g:",
-            bar_2_5
-        )
-
-        # ----------------------------------------------------
-        # Required prices
-        # ----------------------------------------------------
-
-        if not price_21:
+        if price_21 is None:
 
             raise ValueError(
                 "Current BTC 21K price was not found."
             )
 
-        if not price_24:
+        if price_24 is None:
 
             raise ValueError(
                 "Current BTC 24K price was not found."
             )
 
-        if not ounce_price:
+        if ounce_price is None:
 
             raise ValueError(
                 "Current BTC gold ounce price was not found."
             )
 
-        # ----------------------------------------------------
-        # Final result
-        # ----------------------------------------------------
-
         return {
-            "ounce": ounce_price,
 
-            "24k_egp": price_24,
+            "ounce":
+                ounce_price,
 
-            "21k_egp": price_21,
+            "24k_egp":
+                price_24,
 
-            "18k_egp": price_18,
+            "21k_egp":
+                price_21,
 
-            "gold_pound_egp": gold_pound,
+            "18k_egp":
+                price_18,
 
-            "bar_2_5_egp": bar_2_5,
+            "gold_pound_egp":
+                gold_pound,
 
-            "bar_5_egp": bar_5,
+            "bar_2_5_egp":
+                bar_2_5,
 
-            "bar_10_egp": bar_10,
+            "bar_5_egp":
+                bar_5,
 
-            "updated": time.strftime(
-                "%d/%m/%Y %H:%M:%S"
-            ),
+            "bar_10_egp":
+                bar_10,
 
-            "source": (
+            "updated":
+                time.strftime(
+                    "%d/%m/%Y %H:%M:%S"
+                ),
+
+            "source":
                 "BTC Egypt Gold"
-            )
         }
 
-    except Exception as e:
+    except Exception as error:
 
         print(
-            "\n❌ BTC GOLD PARSING ERROR:"
+            "BTC GOLD PARSING ERROR:",
+            error
         )
-
-        print(e)
-
-        print()
 
         return None
 
@@ -1230,47 +1115,33 @@ def get_latest_gold_data():
     global GOLD_CACHE
     global GOLD_CACHE_TIME
 
-    # --------------------------------------------------------
-    # Cache
-    # --------------------------------------------------------
+    now = time.time()
 
+    # Use cache for 60 seconds
     if (
-        GOLD_CACHE
+        GOLD_CACHE is not None
         and
-        (
-            time.time()
-            -
-            GOLD_CACHE_TIME
-        ) < GOLD_CACHE_SECONDS
+        now - GOLD_CACHE_TIME < GOLD_CACHE_SECONDS
     ):
 
         return GOLD_CACHE
 
-    # --------------------------------------------------------
-    # Get LIVE BTC data
-    # --------------------------------------------------------
-
     btc = get_btc_gold_prices()
 
-    if not btc:
+    if btc is None:
 
         print(
-            "❌ LIVE GOLD DATA UNAVAILABLE"
+            "LIVE GOLD DATA UNAVAILABLE"
         )
 
-        # IMPORTANT:
-        # Never return old cached data here.
+        # Do not display old gold data
         return None
-
-    # --------------------------------------------------------
-    # USD/EGP
-    # --------------------------------------------------------
 
     usd_egp = get_latest_rate()
 
-    # --------------------------------------------------------
-    # Current USD gram prices
-    # --------------------------------------------------------
+    # ========================================================
+    # USD Gold Gram Prices
+    # ========================================================
 
     gram_24_usd = (
         btc["ounce"]
@@ -1294,144 +1165,143 @@ def get_latest_gold_data():
         24
     )
 
-    # --------------------------------------------------------
-    # Final data
-    # --------------------------------------------------------
+    # ========================================================
+    # Final Gold Data
+    # ========================================================
 
     data = {
 
         "ounce": {
-            "price": btc["ounce"],
-            "currency": "USD",
-            "weight": TROY_OUNCE_GRAMS,
-            "source": "BTC Egypt Gold"
+
+            "price":
+                btc["ounce"],
+
+            "currency":
+                "USD",
+
+            "weight":
+                TROY_OUNCE_GRAMS,
+
+            "source":
+                "BTC Egypt Gold"
         },
 
         "grams_usd": {
 
-            24: round(
-                gram_24_usd,
-                2
-            ),
+            24:
+                round(
+                    gram_24_usd,
+                    2
+                ),
 
-            21: round(
-                gram_21_usd,
-                2
-            ),
+            21:
+                round(
+                    gram_21_usd,
+                    2
+                ),
 
-            18: round(
-                gram_18_usd,
-                2
-            )
+            18:
+                round(
+                    gram_18_usd,
+                    2
+                )
         },
 
         "grams_egp": {
 
-            24: btc["24k_egp"],
+            24:
+                btc["24k_egp"],
 
-            21: btc["21k_egp"],
+            21:
+                btc["21k_egp"],
 
-            18: btc["18k_egp"]
+            18:
+                btc["18k_egp"]
         },
 
         "bars": {
 
             2.5: {
-                "egp": btc["bar_2_5_egp"]
+
+                "egp":
+                    btc["bar_2_5_egp"]
             },
 
             5: {
-                "egp": btc["bar_5_egp"]
+
+                "egp":
+                    btc["bar_5_egp"]
             },
 
             10: {
-                "egp": btc["bar_10_egp"]
+
+                "egp":
+                    btc["bar_10_egp"]
             }
         },
 
         "gold_pound": {
 
-            "weight": 8,
+            "weight":
+                8,
 
-            "carat": 21,
+            "carat":
+                21,
 
-            "egp": btc[
-                "gold_pound_egp"
-            ]
+            "egp":
+                btc["gold_pound_egp"]
         },
 
-        "usd_egp": usd_egp,
+        "usd_egp":
+            usd_egp,
 
-        "updated": btc["updated"],
+        "updated":
+            btc["updated"],
 
-        "gold_source": btc["source"],
+        "gold_source":
+            btc["source"],
 
-        "currency_source": (
-            usd_egp["source"]
-            if usd_egp
-            else None
-        )
+        "currency_source":
+            (
+                usd_egp["source"]
+                if usd_egp
+                else None
+            )
     }
 
-    # --------------------------------------------------------
-    # Cache ONLY successful live data
-    # --------------------------------------------------------
-
+    # Cache successful live data only
     GOLD_CACHE = data
-    GOLD_CACHE_TIME = time.time()
+    GOLD_CACHE_TIME = now
 
     return data
 
 
 # ============================================================
-# Gold Page
-# ============================================================
-
-@app.route(
-    "/gold",
-    methods=["GET"]
-)
-def gold_tracker():
-
-    gold_data = get_latest_gold_data()
-
-    error = None
-
-    if not gold_data:
-
-        error = (
-            "Live gold prices are temporarily "
-            "unavailable. No old or estimated "
-            "prices are displayed."
-        )
-
-    return render_template(
-        "gold.html",
-        gold_data=gold_data,
-        error=error,
-        TROY_OUNCE_GRAMS=TROY_OUNCE_GRAMS
-    )
-
-
-# ============================================================
-# Home
+# HOME
 # ============================================================
 
 @app.route("/")
 def home():
 
-    connection = get_db_connection()
+    connection = None
 
-    recent = connection.execute(
-        """
-        SELECT *
-        FROM calculations
-        ORDER BY id DESC
-        LIMIT 5
-        """
-    ).fetchall()
+    try:
 
-    connection.close()
+        connection = get_db_connection()
+
+        recent = connection.execute(
+            """
+            SELECT *
+            FROM calculations
+            ORDER BY id DESC
+            LIMIT 5
+            """
+        ).fetchall()
+
+    finally:
+
+        if connection:
+            connection.close()
 
     return render_template(
         "index.html",
@@ -1440,7 +1310,7 @@ def home():
 
 
 # ============================================================
-# Age Calculator
+# AGE CALCULATOR
 # ============================================================
 
 @app.route(
@@ -1456,8 +1326,19 @@ def age_calculator():
 
         try:
 
+            birth_date_string = request.form.get(
+                "birth_date",
+                ""
+            ).strip()
+
+            if not birth_date_string:
+
+                raise ValueError(
+                    "Please enter your birth date."
+                )
+
             birth_date = date.fromisoformat(
-                request.form["birth_date"]
+                birth_date_string
             )
 
             today = date.today()
@@ -1473,6 +1354,10 @@ def age_calculator():
                 birth_date
             )
 
+            # ==================================================
+            # Next birthday
+            # ==================================================
+
             try:
 
                 next_birthday = date(
@@ -1483,6 +1368,7 @@ def age_calculator():
 
             except ValueError:
 
+                # February 29
                 next_birthday = date(
                     today.year,
                     2,
@@ -1513,11 +1399,14 @@ def age_calculator():
 
             age = {
 
-                "years": diff.years,
+                "years":
+                    diff.years,
 
-                "months": diff.months,
+                "months":
+                    diff.months,
 
-                "days": diff.days,
+                "days":
+                    diff.days,
 
                 "total_months":
                     diff.years * 12
@@ -1550,14 +1439,30 @@ def age_calculator():
                 "days_until_birthday":
                     (
                         next_birthday
-                        -
-                        today
+                        - today
                     ).days
             }
 
-        except Exception as e:
+            save_calculation(
+                "age",
+                birth_date_string,
+                (
+                    f"{diff.years} years, "
+                    f"{diff.months} months, "
+                    f"{diff.days} days"
+                )
+            )
 
-            error = str(e)
+        except ValueError as error_message:
+
+            error = str(error_message)
+
+        except Exception as error_message:
+
+            error = (
+                f"An error occurred: "
+                f"{error_message}"
+            )
 
     return render_template(
         "age.html",
@@ -1567,7 +1472,7 @@ def age_calculator():
 
 
 # ============================================================
-# Calculator
+# CALCULATOR
 # ============================================================
 
 @app.route("/calculator")
@@ -1579,7 +1484,7 @@ def calculator():
 
 
 # ============================================================
-# Percentage Calculator
+# PERCENTAGE CALCULATOR
 # ============================================================
 
 @app.route(
@@ -1602,144 +1507,244 @@ def percentage_calculator():
 
         try:
 
+            # ==================================================
+            # Percentage of a number
+            # ==================================================
+
             if calculation_type == "percentage_of":
 
-                p = float(
-                    request.form["percentage"]
+                percentage = get_float(
+                    request.form,
+                    "percentage"
                 )
 
-                n = float(
-                    request.form["number"]
+                number = get_float(
+                    request.form,
+                    "number"
                 )
+
+                if (
+                    percentage is None
+                    or number is None
+                ):
+
+                    raise ValueError
 
                 result = (
-                    p / 100
-                ) * n
+                    percentage
+                    / 100
+                ) * number
 
                 result_label = "Result"
 
                 input_data = (
-                    f"{p}% of {n}"
+                    f"{percentage}% of {number}"
                 )
+
+            # ==================================================
+            # What percentage
+            # ==================================================
 
             elif calculation_type == "what_percentage":
 
-                n1 = float(
-                    request.form["number1"]
+                number1 = get_float(
+                    request.form,
+                    "number1"
                 )
 
-                n2 = float(
-                    request.form["number2"]
+                number2 = get_float(
+                    request.form,
+                    "number2"
                 )
 
-                if n2 == 0:
+                if (
+                    number1 is None
+                    or number2 is None
+                ):
 
-                    result = (
+                    raise ValueError
+
+                if number2 == 0:
+
+                    raise ValueError(
                         "Cannot divide by zero."
                     )
 
-                else:
+                result = (
+                    number1
+                    /
+                    number2
+                ) * 100
 
-                    result = (
-                        n1 / n2
-                    ) * 100
+                result_label = "Percentage"
 
-                    result_label = "Percentage"
+                result_suffix = "%"
 
-                    result_suffix = "%"
+                input_data = (
+                    f"{number1} is what % "
+                    f"of {number2}"
+                )
 
-                    input_data = (
-                        f"{n1} is what % of {n2}"
-                    )
+            # ==================================================
+            # Percentage change
+            # ==================================================
 
             elif calculation_type == "change":
 
-                old = float(
-                    request.form["old_value"]
+                old_value = get_float(
+                    request.form,
+                    "old_value"
                 )
 
-                new = float(
-                    request.form["new_value"]
+                new_value = get_float(
+                    request.form,
+                    "new_value"
                 )
 
-                if old == 0:
+                if (
+                    old_value is None
+                    or new_value is None
+                ):
 
-                    result = (
+                    raise ValueError
+
+                if old_value == 0:
+
+                    raise ValueError(
                         "Cannot calculate change from zero."
                     )
 
+                change = (
+                    (
+                        new_value
+                        -
+                        old_value
+                    )
+                    /
+                    old_value
+                ) * 100
+
+                result = abs(change)
+
+                if change > 0:
+
+                    result_label = "Increase"
+
+                elif change < 0:
+
+                    result_label = "Decrease"
+
                 else:
 
-                    change = (
-                        (new - old)
-                        /
-                        old
-                    ) * 100
+                    result_label = "No Change"
 
-                    result = abs(change)
+                result_suffix = "%"
 
-                    if change > 0:
+                input_data = (
+                    f"{old_value} → {new_value}"
+                )
 
-                        result_label = "Increase"
-
-                    elif change < 0:
-
-                        result_label = "Decrease"
-
-                    else:
-
-                        result_label = "No Change"
-
-                    result_suffix = "%"
-
-                    input_data = (
-                        f"{old} → {new}"
-                    )
+            # ==================================================
+            # Add percentage
+            # ==================================================
 
             elif calculation_type == "add_percentage":
 
-                n = float(
-                    request.form["add_number"]
+                number = get_float(
+                    request.form,
+                    "add_number"
                 )
 
-                p = float(
-                    request.form["add_percentage"]
+                percentage = get_float(
+                    request.form,
+                    "add_percentage"
                 )
+
+                if (
+                    number is None
+                    or percentage is None
+                ):
+
+                    raise ValueError
 
                 result = (
-                    n + (n * p / 100)
+                    number
+                    +
+                    (
+                        number
+                        *
+                        percentage
+                        /
+                        100
+                    )
                 )
 
                 result_label = "Final Value"
 
                 input_data = (
-                    f"{n} + {p}%"
+                    f"{number} + {percentage}%"
                 )
+
+            # ==================================================
+            # Subtract percentage
+            # ==================================================
 
             elif calculation_type == "subtract_percentage":
 
-                n = float(
-                    request.form["subtract_number"]
+                number = get_float(
+                    request.form,
+                    "subtract_number"
                 )
 
-                p = float(
-                    request.form["subtract_percentage"]
+                percentage = get_float(
+                    request.form,
+                    "subtract_percentage"
                 )
+
+                if (
+                    number is None
+                    or percentage is None
+                ):
+
+                    raise ValueError
 
                 result = (
-                    n - (n * p / 100)
+                    number
+                    -
+                    (
+                        number
+                        *
+                        percentage
+                        /
+                        100
+                    )
                 )
 
                 result_label = "Final Value"
 
                 input_data = (
-                    f"{n} - {p}%"
+                    f"{number} - {percentage}%"
                 )
+
+            else:
+
+                raise ValueError(
+                    "Invalid calculation type."
+                )
+
+            # ==================================================
+            # Save result
+            # ==================================================
 
             if isinstance(
                 result,
                 (int, float)
             ):
+
+                result = round(
+                    result,
+                    4
+                )
 
                 save_calculation(
                     calculation_type,
@@ -1747,11 +1752,29 @@ def percentage_calculator():
                     result
                 )
 
+        except ValueError as error_message:
+
+            if str(error_message):
+
+                result = str(
+                    error_message
+                )
+
+            else:
+
+                result = (
+                    "Please enter valid numbers."
+                )
+
         except Exception:
 
             result = (
                 "Please enter valid numbers."
             )
+
+    # ========================================================
+    # AJAX Response
+    # ========================================================
 
     if (
         request.headers.get(
@@ -1761,95 +1784,28 @@ def percentage_calculator():
     ):
 
         return jsonify({
-            "result": result,
-            "result_label": result_label,
-            "result_suffix": result_suffix
+
+            "result":
+                result,
+
+            "result_label":
+                result_label,
+
+            "result_suffix":
+                result_suffix
         })
 
     return render_template(
-        "percentage.html"
-    )
-
-
-# ============================================================
-# Discount Calculator
-# ============================================================
-
-@app.route(
-    "/discount",
-    methods=["GET", "POST"]
-)
-def discount_calculator():
-
-    result = None
-    original_price = None
-    discount_percentage = None
-    discount_amount = None
-    final_price = None
-
-    if request.method == "POST":
-
-        try:
-
-            original_price = float(
-                request.form["original_price"]
-            )
-
-            discount_percentage = float(
-                request.form["discount_percentage"]
-            )
-
-            if (
-                original_price < 0
-                or discount_percentage < 0
-                or discount_percentage > 100
-            ):
-
-                raise ValueError
-
-            discount_amount = (
-                original_price
-                *
-                discount_percentage
-                /
-                100
-            )
-
-            final_price = (
-                original_price
-                -
-                discount_amount
-            )
-
-            result = True
-
-            save_calculation(
-                "discount",
-                (
-                    f"{original_price} "
-                    f"- {discount_percentage}%"
-                ),
-                final_price
-            )
-
-        except Exception:
-
-            result = (
-                "Please enter valid numbers."
-            )
-
-    return render_template(
-        "tools/discount.html",
+        "percentage.html",
         result=result,
-        original_price=original_price,
-        discount_percentage=discount_percentage,
-        discount_amount=discount_amount,
-        final_price=final_price
+        result_label=result_label,
+        result_suffix=result_suffix,
+        calculation_type=calculation_type
     )
 
 
 # ============================================================
-# Currency Converter
+# CURRENCY CONVERTER
 # ============================================================
 
 @app.route(
@@ -1868,13 +1824,16 @@ def currency_converter():
 
         try:
 
-            amount = float(
-                request.form["amount"]
+            amount = get_float(
+                request.form,
+                "amount"
             )
 
-            if amount <= 0:
+            if amount is None or amount <= 0:
 
-                raise ValueError
+                raise ValueError(
+                    "Please enter a valid positive amount."
+                )
 
             if not rate_data:
 
@@ -1893,28 +1852,28 @@ def currency_converter():
                     usd_to_egp
                 )
 
-                save_calculation(
-                    "currency",
-                    (
-                        f"{amount:.2f} USD → EGP"
-                    ),
-                    (
-                        f"{result:.2f} EGP"
-                    )
+                result = round(
+                    result,
+                    2
                 )
 
-        except ValueError:
+                save_calculation(
+                    "currency",
+                    f"{amount:.2f} USD → EGP",
+                    f"{result:.2f} EGP"
+                )
 
-            error = (
-                "Please enter a valid "
-                "positive amount."
+        except ValueError as error_message:
+
+            error = str(
+                error_message
             )
 
-        except Exception as e:
+        except Exception as error_message:
 
             print(
                 "CURRENCY ERROR:",
-                e
+                error_message
             )
 
             error = (
@@ -1932,7 +1891,7 @@ def currency_converter():
 
 
 # ============================================================
-# Currency API
+# CURRENCY API
 # ============================================================
 
 @app.route("/api/rate")
@@ -1953,7 +1912,37 @@ def api_rate():
 
 
 # ============================================================
-# Gold API
+# GOLD PAGE
+# ============================================================
+
+@app.route(
+    "/gold",
+    methods=["GET"]
+)
+def gold_tracker():
+
+    gold_data = get_latest_gold_data()
+
+    error = None
+
+    if not gold_data:
+
+        error = (
+            "Live gold prices are temporarily "
+            "unavailable. No old or estimated "
+            "prices are displayed."
+        )
+
+    return render_template(
+        "gold.html",
+        gold_data=gold_data,
+        error=error,
+        TROY_OUNCE_GRAMS=TROY_OUNCE_GRAMS
+    )
+
+
+# ============================================================
+# GOLD API
 # ============================================================
 
 @app.route("/api/gold")
@@ -1974,7 +1963,7 @@ def api_gold():
 
 
 # ============================================================
-# Word Counter
+# WORD COUNTER
 # ============================================================
 
 @app.route(
@@ -1993,7 +1982,14 @@ def word_counter():
             ""
         )
 
-        if text.strip():
+        if not text.strip():
+
+            stats = {
+                "error":
+                    "Please enter some text to analyze."
+            }
+
+        else:
 
             cleaned_text = " ".join(
                 text.split()
@@ -2001,7 +1997,9 @@ def word_counter():
 
             words = cleaned_text.split()
 
-            word_count = len(words)
+            word_count = len(
+                words
+            )
 
             char_count_no_spaces = len(
                 "".join(words)
@@ -2012,12 +2010,12 @@ def word_counter():
             )
 
             sentences = [
-                s
-                for s in re.split(
-                    r"[.!?]+",
+                sentence
+                for sentence in re.split(
+                    r"[.!?؟]+",
                     text
                 )
-                if s.strip()
+                if sentence.strip()
             ]
 
             sentence_count = len(
@@ -2025,18 +2023,23 @@ def word_counter():
             )
 
             paragraphs = [
-                p
-                for p in text.split(
-                    "\n\n"
+                paragraph
+                for paragraph in re.split(
+                    r"\n\s*\n",
+                    text
                 )
-                if p.strip()
+                if paragraph.strip()
             ]
 
             paragraph_count = len(
                 paragraphs
             )
 
-            word_freq = {}
+            # ==================================================
+            # Word frequency
+            # ==================================================
+
+            word_frequency = {}
 
             for word in words:
 
@@ -2044,14 +2047,14 @@ def word_counter():
                     word
                     .lower()
                     .strip(
-                        '.,!?;:"()[]{}'
+                        '.,!?؟;:"()[]{}'
                     )
                 )
 
                 if word_lower:
 
-                    word_freq[word_lower] = (
-                        word_freq.get(
+                    word_frequency[word_lower] = (
+                        word_frequency.get(
                             word_lower,
                             0
                         )
@@ -2059,45 +2062,67 @@ def word_counter():
                     )
 
             top_words = sorted(
-                word_freq.items(),
-                key=lambda x: x[1],
+                word_frequency.items(),
+                key=lambda item: item[1],
                 reverse=True
             )[:5]
 
-            reading_time_minutes = (
-                word_count / 200
+            # ==================================================
+            # Reading time
+            # ==================================================
+
+            reading_seconds = round(
+                word_count / 200 * 60
             )
 
-            if reading_time_minutes < 1:
+            if reading_seconds < 60:
 
                 reading_time = (
-                    f"{int(reading_time_minutes * 60)} "
-                    f"seconds"
+                    f"{reading_seconds} seconds"
                 )
 
             else:
 
-                reading_time = (
-                    f"{int(reading_time_minutes)} min "
-                    f"{int((reading_time_minutes % 1) * 60)} sec"
+                reading_minutes = (
+                    reading_seconds // 60
                 )
 
-            speaking_time_minutes = (
-                word_count / 150
+                remaining_seconds = (
+                    reading_seconds % 60
+                )
+
+                reading_time = (
+                    f"{reading_minutes} min "
+                    f"{remaining_seconds} sec"
+                )
+
+            # ==================================================
+            # Speaking time
+            # ==================================================
+
+            speaking_seconds = round(
+                word_count / 150 * 60
             )
 
-            if speaking_time_minutes < 1:
+            if speaking_seconds < 60:
 
                 speaking_time = (
-                    f"{int(speaking_time_minutes * 60)} "
-                    f"seconds"
+                    f"{speaking_seconds} seconds"
                 )
 
             else:
 
+                speaking_minutes = (
+                    speaking_seconds // 60
+                )
+
+                remaining_seconds = (
+                    speaking_seconds % 60
+                )
+
                 speaking_time = (
-                    f"{int(speaking_time_minutes)} min "
-                    f"{int((speaking_time_minutes % 1) * 60)} sec"
+                    f"{speaking_minutes} min "
+                    f"{remaining_seconds} sec"
                 )
 
             stats = {
@@ -2127,13 +2152,6 @@ def word_counter():
                     speaking_time
             }
 
-        else:
-
-            stats = {
-                "error":
-                    "Please enter some text to analyze."
-            }
-
     return render_template(
         "word-counter.html",
         text=text,
@@ -2142,7 +2160,7 @@ def word_counter():
 
 
 # ============================================================
-# Stopwatch / Timer
+# TIMER
 # ============================================================
 
 @app.route("/timer")
@@ -2154,7 +2172,7 @@ def timer():
 
 
 # ============================================================
-# Date Difference
+# DATE DIFFERENCE
 # ============================================================
 
 @app.route(
@@ -2170,165 +2188,169 @@ def date_difference():
 
         try:
 
-            start_date = request.form.get(
-                "start_date"
-            )
+            start_date_string = request.form.get(
+                "start_date",
+                ""
+            ).strip()
 
-            end_date = request.form.get(
-                "end_date"
-            )
+            end_date_string = request.form.get(
+                "end_date",
+                ""
+            ).strip()
 
             if (
-                not start_date
-                or not end_date
+                not start_date_string
+                or not end_date_string
             ):
 
-                error = (
+                raise ValueError(
                     "Please select both dates."
                 )
 
-            else:
-
-                start = date.fromisoformat(
-                    start_date
-                )
-
-                end = date.fromisoformat(
-                    end_date
-                )
-
-                if start > end:
-
-                    error = (
-                        "Start date must be "
-                        "before end date."
-                    )
-
-                else:
-
-                    diff_days = (
-                        end - start
-                    ).days
-
-                    diff = relativedelta(
-                        end,
-                        start
-                    )
-
-                    total_months = (
-                        diff.years * 12
-                        +
-                        diff.months
-                    )
-
-                    total_weeks = (
-                        diff_days // 7
-                    )
-
-                    remaining_days = (
-                        diff_days % 7
-                    )
-
-                    total_hours = (
-                        diff_days * 24
-                    )
-
-                    total_minutes = (
-                        total_hours * 60
-                    )
-
-                    total_seconds = (
-                        total_minutes * 60
-                    )
-
-                    day_names = [
-                        "Monday",
-                        "Tuesday",
-                        "Wednesday",
-                        "Thursday",
-                        "Friday",
-                        "Saturday",
-                        "Sunday"
-                    ]
-
-                    start_day = (
-                        day_names[
-                            start.weekday()
-                        ]
-                    )
-
-                    end_day = (
-                        day_names[
-                            end.weekday()
-                        ]
-                    )
-
-                    approx_years = (
-                        diff_days / 365.25
-                    )
-
-                    result = {
-
-                        "start_date":
-                            start.strftime(
-                                "%d %B %Y"
-                            ),
-
-                        "end_date":
-                            end.strftime(
-                                "%d %B %Y"
-                            ),
-
-                        "start_day":
-                            start_day,
-
-                        "end_day":
-                            end_day,
-
-                        "years":
-                            diff.years,
-
-                        "months":
-                            diff.months,
-
-                        "days":
-                            diff.days,
-
-                        "total_days":
-                            diff_days,
-
-                        "total_months":
-                            total_months,
-
-                        "total_weeks":
-                            total_weeks,
-
-                        "remaining_days":
-                            remaining_days,
-
-                        "total_hours":
-                            total_hours,
-
-                        "total_minutes":
-                            total_minutes,
-
-                        "total_seconds":
-                            total_seconds,
-
-                        "approx_years":
-                            f"{approx_years:.2f}"
-                    }
-
-        except ValueError:
-
-            error = (
-                "Please enter valid dates."
+            start = date.fromisoformat(
+                start_date_string
             )
 
-        except Exception as e:
+            end = date.fromisoformat(
+                end_date_string
+            )
+
+            if start > end:
+
+                raise ValueError(
+                    "Start date must be before end date."
+                )
+
+            diff_days = (
+                end - start
+            ).days
+
+            diff = relativedelta(
+                end,
+                start
+            )
+
+            total_months = (
+                diff.years * 12
+                +
+                diff.months
+            )
+
+            total_weeks = (
+                diff_days // 7
+            )
+
+            remaining_days = (
+                diff_days % 7
+            )
+
+            total_hours = (
+                diff_days * 24
+            )
+
+            total_minutes = (
+                total_hours * 60
+            )
+
+            total_seconds = (
+                total_minutes * 60
+            )
+
+            day_names = [
+                "Monday",
+                "Tuesday",
+                "Wednesday",
+                "Thursday",
+                "Friday",
+                "Saturday",
+                "Sunday"
+            ]
+
+            start_day = day_names[
+                start.weekday()
+            ]
+
+            end_day = day_names[
+                end.weekday()
+            ]
+
+            approx_years = (
+                diff_days / 365.25
+            )
+
+            result = {
+
+                "start_date":
+                    start.strftime(
+                        "%d %B %Y"
+                    ),
+
+                "end_date":
+                    end.strftime(
+                        "%d %B %Y"
+                    ),
+
+                "start_day":
+                    start_day,
+
+                "end_day":
+                    end_day,
+
+                "years":
+                    diff.years,
+
+                "months":
+                    diff.months,
+
+                "days":
+                    diff.days,
+
+                "total_days":
+                    diff_days,
+
+                "total_months":
+                    total_months,
+
+                "total_weeks":
+                    total_weeks,
+
+                "remaining_days":
+                    remaining_days,
+
+                "total_hours":
+                    total_hours,
+
+                "total_minutes":
+                    total_minutes,
+
+                "total_seconds":
+                    total_seconds,
+
+                "approx_years":
+                    f"{approx_years:.2f}"
+            }
+
+            save_calculation(
+                "date_difference",
+                f"{start_date_string} → {end_date_string}",
+                (
+                    f"{diff.years} years, "
+                    f"{diff.months} months, "
+                    f"{diff.days} days"
+                )
+            )
+
+        except ValueError as error_message:
+
+            error = str(
+                error_message
+            )
+
+        except Exception as error_message:
 
             error = (
-                f"An error occurred: {str(e)}"
+                f"An error occurred: "
+                f"{error_message}"
             )
 
     return render_template(
@@ -2339,7 +2361,7 @@ def date_difference():
 
 
 # ============================================================
-# Loan Calculator
+# LOAN CALCULATOR
 # ============================================================
 
 @app.route(
@@ -2355,25 +2377,33 @@ def loan_calculator():
 
         try:
 
-            loan_amount = float(
-                request.form.get(
-                    "loan_amount",
-                    0
-                )
+            loan_amount = get_float(
+                request.form,
+                "loan_amount"
             )
 
-            interest_rate = float(
-                request.form.get(
-                    "interest_rate",
-                    0
-                )
+            interest_rate = get_float(
+                request.form,
+                "interest_rate"
             )
+
+            loan_term_value = request.form.get(
+                "loan_term",
+                ""
+            )
+
+            if (
+                loan_amount is None
+                or interest_rate is None
+                or not loan_term_value
+            ):
+
+                raise ValueError(
+                    "Please enter all required values."
+                )
 
             loan_term = int(
-                request.form.get(
-                    "loan_term",
-                    0
-                )
+                loan_term_value
             )
 
             term_type = request.form.get(
@@ -2381,158 +2411,215 @@ def loan_calculator():
                 "months"
             )
 
-            if (
-                loan_amount <= 0
-                or interest_rate < 0
-                or loan_term <= 0
-            ):
+            if loan_amount <= 0:
 
-                error = (
-                    "Please enter valid "
-                    "positive numbers."
+                raise ValueError(
+                    "Loan amount must be greater than zero."
+                )
+
+            if interest_rate < 0:
+
+                raise ValueError(
+                    "Interest rate cannot be negative."
+                )
+
+            if loan_term <= 0:
+
+                raise ValueError(
+                    "Loan term must be greater than zero."
+                )
+
+            # ==================================================
+            # Convert term to months
+            # ==================================================
+
+            if term_type == "years":
+
+                months = loan_term * 12
+
+            else:
+
+                months = loan_term
+
+            # ==================================================
+            # Monthly interest rate
+            # ==================================================
+
+            monthly_rate = (
+                interest_rate
+                /
+                100
+                /
+                12
+            )
+
+            # ==================================================
+            # Monthly payment
+            # ==================================================
+
+            if monthly_rate == 0:
+
+                monthly_payment = (
+                    loan_amount
+                    /
+                    months
                 )
 
             else:
 
-                if term_type == "years":
-
-                    months = (
-                        loan_term * 12
-                    )
-
-                else:
-
-                    months = loan_term
-
-                monthly_rate = (
-                    interest_rate / 100
-                ) / 12
-
-                if monthly_rate == 0:
-
-                    monthly_payment = (
-                        loan_amount / months
-                    )
-
-                else:
-
-                    monthly_payment = (
-                        loan_amount
-                        *
-                        (
-                            monthly_rate
-                            *
-                            (1 + monthly_rate)
-                            ** months
-                        )
-                        /
-                        (
-                            (1 + monthly_rate)
-                            ** months
-                            - 1
-                        )
-                    )
-
-                total_payment = (
-                    monthly_payment
-                    *
-                    months
+                factor = (
+                    (1 + monthly_rate)
+                    ** months
                 )
 
-                total_interest = (
-                    total_payment
-                    -
+                monthly_payment = (
                     loan_amount
+                    *
+                    monthly_rate
+                    *
+                    factor
+                    /
+                    (factor - 1)
                 )
 
-                amortization = []
-
-                remaining = loan_amount
-
-                for i in range(
-                    1,
-                    min(months + 1, 13)
-                ):
-
-                    interest = (
-                        remaining
-                        *
-                        monthly_rate
-                    )
-
-                    principal = (
-                        monthly_payment
-                        -
-                        interest
-                    )
-
-                    remaining = (
-                        remaining
-                        -
-                        principal
-                    )
-
-                    amortization.append({
-
-                        "month":
-                            i,
-
-                        "payment":
-                            monthly_payment,
-
-                        "interest":
-                            interest,
-
-                        "principal":
-                            principal,
-
-                        "remaining":
-                            max(
-                                remaining,
-                                0
-                            )
-                    })
-
-                result = {
-
-                    "loan_amount":
-                        loan_amount,
-
-                    "interest_rate":
-                        interest_rate,
-
-                    "loan_term":
-                        loan_term,
-
-                    "term_type":
-                        term_type,
-
-                    "months":
-                        months,
-
-                    "monthly_payment":
-                        monthly_payment,
-
-                    "total_payment":
-                        total_payment,
-
-                    "total_interest":
-                        total_interest,
-
-                    "amortization":
-                        amortization
-                }
-
-        except ValueError:
-
-            error = (
-                "Please enter valid numbers."
+            total_payment = (
+                monthly_payment
+                *
+                months
             )
 
-        except Exception as e:
+            total_interest = (
+                total_payment
+                -
+                loan_amount
+            )
+
+            # ==================================================
+            # Amortization - first 12 months
+            # ==================================================
+
+            amortization = []
+
+            remaining = loan_amount
+
+            for month in range(
+                1,
+                min(months, 12) + 1
+            ):
+
+                interest = (
+                    remaining
+                    *
+                    monthly_rate
+                )
+
+                principal = (
+                    monthly_payment
+                    -
+                    interest
+                )
+
+                remaining -= principal
+
+                if remaining < 0:
+                    remaining = 0
+
+                amortization.append({
+
+                    "month":
+                        month,
+
+                    "payment":
+                        round(
+                            monthly_payment,
+                            2
+                        ),
+
+                    "interest":
+                        round(
+                            interest,
+                            2
+                        ),
+
+                    "principal":
+                        round(
+                            principal,
+                            2
+                        ),
+
+                    "remaining":
+                        round(
+                            remaining,
+                            2
+                        )
+                })
+
+            result = {
+
+                "loan_amount":
+                    round(
+                        loan_amount,
+                        2
+                    ),
+
+                "interest_rate":
+                    interest_rate,
+
+                "loan_term":
+                    loan_term,
+
+                "term_type":
+                    term_type,
+
+                "months":
+                    months,
+
+                "monthly_payment":
+                    round(
+                        monthly_payment,
+                        2
+                    ),
+
+                "total_payment":
+                    round(
+                        total_payment,
+                        2
+                    ),
+
+                "total_interest":
+                    round(
+                        total_interest,
+                        2
+                    ),
+
+                "amortization":
+                    amortization
+            }
+
+            save_calculation(
+                "loan",
+                (
+                    f"{loan_amount} / "
+                    f"{interest_rate}% / "
+                    f"{loan_term} {term_type}"
+                ),
+                (
+                    f"Monthly payment: "
+                    f"{monthly_payment:.2f}"
+                )
+            )
+
+        except ValueError as error_message:
+
+            error = str(
+                error_message
+            )
+
+        except Exception as error_message:
 
             error = (
-                f"An error occurred: {str(e)}"
+                f"An error occurred: "
+                f"{error_message}"
             )
 
     return render_template(
@@ -2543,7 +2630,7 @@ def loan_calculator():
 
 
 # ============================================================
-# BMI Calculator
+# BMI CALCULATOR
 # ============================================================
 
 @app.route(
@@ -2559,18 +2646,14 @@ def bmi_calculator():
 
         try:
 
-            weight = float(
-                request.form.get(
-                    "weight",
-                    0
-                )
+            weight = get_float(
+                request.form,
+                "weight"
             )
 
-            height = float(
-                request.form.get(
-                    "height",
-                    0
-                )
+            height = get_float(
+                request.form,
+                "height"
             )
 
             unit = request.form.get(
@@ -2579,238 +2662,243 @@ def bmi_calculator():
             )
 
             if (
+                weight is None
+                or height is None
+            ):
+
+                raise ValueError(
+                    "Please enter both weight and height."
+                )
+
+            if (
                 weight <= 0
                 or height <= 0
             ):
 
-                error = (
-                    "Please enter valid "
-                    "positive numbers."
+                raise ValueError(
+                    "Weight and height must be positive."
                 )
+
+            # ==================================================
+            # Imperial
+            # ==================================================
+
+            if unit == "imperial":
+
+                bmi = (
+                    weight
+                    /
+                    (height * height)
+                ) * 703
+
+                weight_kg = (
+                    weight
+                    *
+                    0.45359237
+                )
+
+                height_cm = (
+                    height
+                    *
+                    2.54
+                )
+
+            # ==================================================
+            # Metric
+            # ==================================================
 
             else:
 
-                if unit == "imperial":
+                height_m = (
+                    height / 100
+                )
 
-                    bmi = (
-                        weight
-                        /
-                        (height * height)
-                    ) * 703
-
-                    weight_kg = (
-                        weight
+                bmi = (
+                    weight
+                    /
+                    (
+                        height_m
                         *
-                        0.453592
+                        height_m
                     )
+                )
 
-                    height_cm = (
-                        height
-                        *
-                        2.54
-                    )
+                weight_kg = weight
+                height_cm = height
 
-                else:
+            # ==================================================
+            # BMI Category
+            # ==================================================
 
-                    height_m = (
-                        height / 100
-                    )
+            if bmi < 18.5:
 
-                    bmi = (
-                        weight
-                        /
-                        (
-                            height_m
-                            *
-                            height_m
-                        )
-                    )
+                category = "Underweight"
+                emoji = "🟡"
+                color = "#f59e0b"
 
-                    weight_kg = weight
-                    height_cm = height
+                advice = (
+                    "Your BMI is below the "
+                    "standard healthy range."
+                )
 
-                if bmi < 18.5:
+                tips = [
+                    "Eat nutrient-dense foods",
+                    "Include healthy fats",
+                    "Eat balanced meals",
+                    "Consider professional advice"
+                ]
 
-                    category = (
-                        "Underweight"
-                    )
+            elif bmi < 25:
 
-                    emoji = "🟡"
+                category = "Normal Weight"
+                emoji = "🟢"
+                color = "#22c55e"
 
-                    color = "#f59e0b"
+                advice = (
+                    "Your BMI is within the "
+                    "standard healthy range."
+                )
 
-                    advice = (
-                        "You may need to gain "
-                        "some weight. Consider "
-                        "consulting a nutritionist."
-                    )
+                tips = [
+                    "Maintain a balanced diet",
+                    "Exercise regularly",
+                    "Stay hydrated",
+                    "Get enough sleep"
+                ]
 
-                    tips = [
-                        "Eat nutrient-dense foods",
-                        "Include healthy fats",
-                        "Eat more frequent meals",
-                        "Consult a doctor"
-                    ]
+            elif bmi < 30:
 
-                elif bmi < 25:
+                category = "Overweight"
+                emoji = "🟠"
+                color = "#f59e0b"
 
-                    category = (
-                        "Normal Weight"
-                    )
+                advice = (
+                    "Your BMI is above the "
+                    "standard healthy range."
+                )
 
-                    emoji = "🟢"
+                tips = [
+                    "Increase physical activity",
+                    "Eat more vegetables",
+                    "Reduce excess sugar",
+                    "Set realistic goals"
+                ]
 
-                    color = "#22c55e"
+            elif bmi < 35:
 
-                    advice = (
-                        "Great! You are in "
-                        "the healthy weight range."
-                    )
+                category = "Obese (Class I)"
+                emoji = "🔴"
+                color = "#ef4444"
 
-                    tips = [
-                        "Keep up with regular exercise",
-                        "Maintain a balanced diet",
-                        "Stay hydrated",
-                        "Get enough sleep"
-                    ]
+                advice = (
+                    "Consider discussing your "
+                    "health and weight with "
+                    "a healthcare professional."
+                )
 
-                elif bmi < 30:
+                tips = [
+                    "Consider medical advice",
+                    "Increase activity gradually",
+                    "Make sustainable changes",
+                    "Monitor your progress"
+                ]
 
-                    category = (
-                        "Overweight"
-                    )
+            elif bmi < 40:
 
-                    emoji = "🟠"
+                category = "Obese (Class II)"
+                emoji = "🔴"
+                color = "#dc2626"
 
-                    color = "#f59e0b"
+                advice = (
+                    "Consider discussing your "
+                    "health with a healthcare professional."
+                )
 
-                    advice = (
-                        "Consider adopting "
-                        "healthier habits."
-                    )
+                tips = [
+                    "Seek professional advice",
+                    "Start gradual activity",
+                    "Focus on sustainable changes",
+                    "Monitor your progress"
+                ]
 
-                    tips = [
-                        "Increase physical activity",
-                        "Reduce sugar",
-                        "Eat more vegetables",
-                        "Set realistic goals"
-                    ]
+            else:
 
-                elif bmi < 35:
+                category = "Obese (Class III)"
+                emoji = "🔴"
+                color = "#b91c1c"
 
-                    category = (
-                        "Obese (Class I)"
-                    )
+                advice = (
+                    "Consider discussing your "
+                    "health with a healthcare professional."
+                )
 
-                    emoji = "🔴"
+                tips = [
+                    "Seek professional advice",
+                    "Follow a structured plan",
+                    "Make gradual changes",
+                    "Monitor your progress"
+                ]
 
-                    color = "#ef4444"
+            result = {
 
-                    advice = (
-                        "Consider consulting "
-                        "a healthcare professional."
-                    )
+                "bmi":
+                    round(
+                        bmi,
+                        1
+                    ),
 
-                    tips = [
-                        "Consult a doctor",
-                        "Start with moderate exercise",
-                        "Make gradual changes",
-                        "Monitor progress"
-                    ]
+                "category":
+                    category,
 
-                elif bmi < 40:
+                "emoji":
+                    emoji,
 
-                    category = (
-                        "Obese (Class II)"
-                    )
+                "color":
+                    color,
 
-                    emoji = "🔴"
+                "advice":
+                    advice,
 
-                    color = "#dc2626"
+                "tips":
+                    tips,
 
-                    advice = (
-                        "Please consult a "
-                        "healthcare professional."
-                    )
+                "weight":
+                    round(
+                        weight_kg,
+                        1
+                    ),
 
-                    tips = [
-                        "Seek medical advice",
-                        "Consider a supervised program",
-                        "Start with light exercise",
-                        "Make small changes"
-                    ]
+                "height":
+                    round(
+                        height_cm,
+                        1
+                    ),
 
-                else:
+                "unit":
+                    "metric"
+            }
 
-                    category = (
-                        "Obese (Class III)"
-                    )
-
-                    emoji = "🔴"
-
-                    color = "#b91c1c"
-
-                    advice = (
-                        "Please consult a "
-                        "healthcare professional."
-                    )
-
-                    tips = [
-                        "Seek medical advice",
-                        "Professional program needed",
-                        "Start with gentle exercise",
-                        "Focus on gradual improvement"
-                    ]
-
-                result = {
-
-                    "bmi":
-                        round(
-                            bmi,
-                            1
-                        ),
-
-                    "category":
-                        category,
-
-                    "emoji":
-                        emoji,
-
-                    "color":
-                        color,
-
-                    "advice":
-                        advice,
-
-                    "tips":
-                        tips,
-
-                    "weight":
-                        round(
-                            weight_kg,
-                            1
-                        ),
-
-                    "height":
-                        round(
-                            height_cm,
-                            1
-                        ),
-
-                    "unit":
-                        "metric"
-                }
-
-        except ValueError:
-
-            error = (
-                "Please enter valid numbers."
+            save_calculation(
+                "bmi",
+                (
+                    f"Weight: {weight}, "
+                    f"Height: {height}, "
+                    f"Unit: {unit}"
+                ),
+                f"BMI: {bmi:.1f}"
             )
 
-        except Exception as e:
+        except ValueError as error_message:
+
+            error = str(
+                error_message
+            )
+
+        except Exception as error_message:
 
             error = (
-                f"An error occurred: {str(e)}"
+                f"An error occurred: "
+                f"{error_message}"
             )
 
     return render_template(
@@ -2821,23 +2909,30 @@ def bmi_calculator():
 
 
 # ============================================================
-# History
+# HISTORY
 # ============================================================
 
 @app.route("/history")
 def history():
 
-    connection = get_db_connection()
+    connection = None
 
-    calculations = connection.execute(
-        """
-        SELECT *
-        FROM calculations
-        ORDER BY id DESC
-        """
-    ).fetchall()
+    try:
 
-    connection.close()
+        connection = get_db_connection()
+
+        calculations = connection.execute(
+            """
+            SELECT *
+            FROM calculations
+            ORDER BY id DESC
+            """
+        ).fetchall()
+
+    finally:
+
+        if connection:
+            connection.close()
 
     return render_template(
         "history.html",
@@ -2846,31 +2941,37 @@ def history():
 
 
 # ============================================================
-# Delete One Calculation
+# DELETE ONE CALCULATION
 # ============================================================
 
 @app.route(
     "/history/delete/<int:calculation_id>",
     methods=["POST"]
 )
-def delete_calculation(
-    calculation_id
-):
+def delete_calculation(calculation_id):
 
-    connection = get_db_connection()
+    connection = None
 
-    connection.execute(
-        """
-        DELETE FROM calculations
-        WHERE id = ?
-        """,
-        (
-            calculation_id,
+    try:
+
+        connection = get_db_connection()
+
+        connection.execute(
+            """
+            DELETE FROM calculations
+            WHERE id = ?
+            """,
+            (
+                calculation_id,
+            )
         )
-    )
 
-    connection.commit()
-    connection.close()
+        connection.commit()
+
+    finally:
+
+        if connection:
+            connection.close()
 
     return redirect(
         "/history"
@@ -2878,7 +2979,7 @@ def delete_calculation(
 
 
 # ============================================================
-# Clear History
+# CLEAR HISTORY
 # ============================================================
 
 @app.route(
@@ -2887,14 +2988,22 @@ def delete_calculation(
 )
 def clear_history():
 
-    connection = get_db_connection()
+    connection = None
 
-    connection.execute(
-        "DELETE FROM calculations"
-    )
+    try:
 
-    connection.commit()
-    connection.close()
+        connection = get_db_connection()
+
+        connection.execute(
+            "DELETE FROM calculations"
+        )
+
+        connection.commit()
+
+    finally:
+
+        if connection:
+            connection.close()
 
     return redirect(
         "/history"
@@ -2902,33 +3011,48 @@ def clear_history():
 
 
 # ============================================================
-# Error Handlers
+# 404 ERROR
 # ============================================================
 
 @app.errorhandler(404)
 def page_not_found(error):
 
+    # Your current project tree does not show 404.html.
+    # Therefore we use a simple response instead of
+    # rendering a missing template.
+
     return (
-        render_template(
-            "404.html"
-        ),
+        """
+        <h1>404 - Page Not Found</h1>
+        <p>The page you requested does not exist.</p>
+        <a href="/">Go Home</a>
+        """,
         404
     )
 
 
+# ============================================================
+# 500 ERROR
+# ============================================================
+
 @app.errorhandler(500)
 def internal_server_error(error):
 
+    # Your current project tree does not show 500.html.
+    # Therefore we avoid rendering a missing template.
+
     return (
-        render_template(
-            "500.html"
-        ),
+        """
+        <h1>500 - Internal Server Error</h1>
+        <p>Something went wrong on the server.</p>
+        <a href="/">Go Home</a>
+        """,
         500
     )
 
 
 # ============================================================
-# Create Database
+# Initialize Database
 # ============================================================
 
 create_database()
@@ -2941,7 +3065,7 @@ create_database()
 if __name__ == "__main__":
 
     app.run(
-        debug=True,
         host="0.0.0.0",
-        port=5000
+        port=5000,
+        debug=True
     )
